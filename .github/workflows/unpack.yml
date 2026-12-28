@@ -1,8 +1,9 @@
-# One-time: unpacks source.zip into the project, then this file can be deleted.
+# Updates the project from an uploaded source.zip, so git is not needed on the computer.
+# The zip keeps the folder layout. It cannot change files in .github/workflows.
 name: Unpack
 on:
   push:
-    paths: ['.github/workflows/unpack.yml']
+    paths: ['source.zip']
 permissions:
   contents: write
 jobs:
@@ -11,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          unzip -q source.zip
+          unzip -oq source.zip
           rm source.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Add the Dast-e-kher app"
+          git commit -m "Update the app"
           git push
