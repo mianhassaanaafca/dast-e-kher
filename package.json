@@ -48,7 +48,7 @@
     "desktop:web": "expo export --platform web --output-dir desktop/web",
     "desktop": "npm run desktop:web && electron desktop",
     "desktop:build": "npm run desktop:web && electron-builder --publish never",
-    "android:key": "node scripts/android-key.mjs",
+    "github:secret": "node scripts/github-secret.mjs",
     "web:build": "node scripts/web-build.mjs",
     "lint": "expo lint"
   },
