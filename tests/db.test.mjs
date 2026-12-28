@@ -33,7 +33,7 @@ before(async () => {
     create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
     grant usage on schema auth, storage, public to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated;`);
-  for (const file of ['0001_init', '0002_members_only', '0003_chat_before_choosing', '0004_chat_media', '0005_delete_old_chat_files']) await db.exec(readFileSync(new URL(`../supabase/migrations/${file}.sql`, import.meta.url), 'utf8'));
+  for (const file of ['0001_init', '0002_members_only', '0003_chat_before_choosing', '0004_chat_media', '0005_delete_old_chat_files', '0006_closing_places_views_details']) await db.exec(readFileSync(new URL(`../supabase/migrations/${file}.sql`, import.meta.url), 'utf8'));
   for (const id of [ali, sara, omar, zoya]) await db.query('insert into auth.users (id) values ($1)', [id]);
   item = await addItem(ali);
 });

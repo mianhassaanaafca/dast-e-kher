@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { FlatList, View } from 'react-native';
-import { Filters, PlaceBar, roughKm, useFilters } from '../../components/nearby';
+import { Filters, PlaceBar, useFilters, useWhere } from '../../components/nearby';
 import { Button, C, Empty, IconButton, Loading, T, styles } from '../../components/ui';
 import { confirm, useApp, useLoad } from '../../lib/app';
 
 export default function Needs() {
   const { api, t, me, place, needAccount, attempt } = useApp();
   const filters = useFilters();
-  const { category, radiusKm } = filters;
-  const { data, failed, reload } = useLoad(() => api.needs({ place: place!, radiusKm, category }), [place, radiusKm, category]);
+  const where = useWhere();
+  const { category, within } = filters;
+  const { data, failed, reload } = useLoad(() => api.needs({ place: place!, within, category }), [place, within, category]);
 
   const offer = (id: string) => needAccount() && attempt(async () => {
     router.push(`/chat/${await api.offer(id)}`);
@@ -41,10 +42,10 @@ export default function Needs() {
               {n.userId !== me?.id && <IconButton icon="flag-outline" label={t('report')} color={C.muted} onPress={() => needAccount() && router.push(`/report?kind=need&id=${n.id}&user=${n.userId}&name=${encodeURIComponent(n.userName)}`)} />}
             </View>
             {!!n.description && <T>{n.description}</T>}
-            <T size="small" color={C.muted}>{[n.userName, n.area, t('aboutKm', { n: roughKm(n.distanceKm) })].join(' · ')}</T>
+            <T size="small" color={C.muted}>{[n.userName, where(n)].join(' · ')}</T>
             {n.userId === me?.id
               ? <Button kind="danger" label={t('remove')} onPress={() => remove(n.id)} style={{ alignSelf: 'flex-start' }} />
-              : <Button kind="outline" icon="gift-outline" label={t('offer')} onPress={() => offer(n.id)} style={{ alignSelf: 'flex-start' }} />}
+              : <Button kind="outline" icon="chatbubbles-outline" label={t('offer')} onPress={() => offer(n.id)} style={{ alignSelf: 'flex-start' }} />}
           </View>
         )}
       />

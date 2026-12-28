@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 import { desktop } from './desktop';
 import { hideLocation } from './hide-location';
 import { CHAT_TYPES, MAX_FILE_BYTES } from './media';
-import type { Api, Ask, Category, Contact, Me, Message } from './types';
+import type { Api, Ask, Category, Contact, ItemQuery, Me, Message } from './types';
 
 type Row = Record<string, any>;
 type Reply = PromiseLike<{ data: any; error: { message: string } | null }>;
@@ -36,9 +36,10 @@ export function createSupabaseApi(url: string, key: string): Api {
     return data.session.user.id;
   }
   async function loadMe(user: User): Promise<Me> {
-    const { data } = await db.from('profiles').select('name').eq('id', user.id).maybeSingle();
+    const { data } = await db.from('profiles').select('name, private_details(gender, born), suspensions(created_at)').eq('id', user.id).maybeSingle();
+    const details = data?.private_details as Row | null | undefined;
     const phone = user.phone ? `+${user.phone.replace(/^\+/, '')}` : null;
-    return { id: user.id, name: data?.name ?? '', email: user.email || null, phone, since: user.created_at };
+    return { id: user.id, name: data?.name ?? '', email: user.email || null, phone, since: user.created_at, gender: details?.gender ?? null, born: details?.born ?? null, suspended: !!data?.suspensions };
   }
   async function refreshMe() {
     const { data } = await db.auth.getUser();
@@ -47,6 +48,11 @@ export function createSupabaseApi(url: string, key: string): Api {
     listeners.forEach((cb) => cb(me));
   }
 
+  // Posts without a district are matched by distance instead.
+  const reach = ({ place, within, category }: Pick<ItemQuery, 'place' | 'within' | 'category'>) => ({
+    my_lat: place.lat, my_lng: place.lng, radius_km: typeof within === 'number' ? within : 25, cat: category,
+    in_district: typeof within === 'number' ? null : place.district ?? null, in_tehsil: within === 'tehsil' ? place.tehsil ?? null : null,
+  });
   const photoUrls = (paths: string[]) => paths.map((p) => db.storage.from('photos').getPublicUrl(p).data.publicUrl);
   const toAsk = (r: Row): Ask => ({ id: r.id, userId: r.user_id, userName: r.profiles?.name ?? '', note: r.note, status: r.status });
   const toMessage = (r: Row): Message => ({ id: r.id, chatId: r.chat_id, sender: r.sender, kind: r.kind, body: r.body, file: r.file, seconds: r.seconds, lat: r.lat, lng: r.lng, createdAt: r.created_at });
@@ -142,6 +148,10 @@ export function createSupabaseApi(url: string, key: string): Api {
       await run(db.from('profiles').update({ name }).eq('id', await uid()));
       await refreshMe();
     },
+    async saveProfile(name, gender, born) {
+      await run(db.rpc('save_profile', { my_name: name, my_gender: gender, my_born: born }));
+      await refreshMe();
+    },
     async signOut() {
       await db.auth.signOut({ scope: 'local' });
     },
@@ -161,17 +171,16 @@ export function createSupabaseApi(url: string, key: string): Api {
       await db.auth.signOut({ scope: 'local' });
     },
 
-    async items({ place, radiusKm, category, q, byDistance }) {
-      const found = await rows(db.rpc('nearby_items', {
-        my_lat: place.lat, my_lng: place.lng, radius_km: radiusKm, cat: category, q: q.trim() || null, by_distance: byDistance,
-      }));
-      return found.map((r) => ({ id: r.id, title: r.title, category: r.category, photos: photoUrls(r.photos), area: r.area, createdAt: r.created_at, distanceKm: r.distance_km }));
+    async items({ q, byDistance, ...query }) {
+      const found = await rows(db.rpc('nearby_items', { ...reach(query), q: q.trim() || null, by_distance: byDistance }));
+      return found.map((r) => ({ id: r.id, title: r.title, category: r.category, photos: photoUrls(r.photos), area: r.area, district: r.district, tehsil: r.tehsil, status: r.status, createdAt: r.created_at, distanceKm: r.distance_km }));
     },
     async item(id) {
       const r = await run<Row | null>(db.from('items').select('*, profiles(name, created_at)').eq('id', id).maybeSingle());
       return r && {
         id: r.id, owner: r.owner, ownerName: r.profiles.name, ownerSince: r.profiles.created_at, title: r.title, description: r.description,
-        category: r.category, condition: r.condition, photos: photoUrls(r.photos), area: r.area, status: r.status, createdAt: r.created_at,
+        category: r.category, condition: r.condition, photos: photoUrls(r.photos), area: r.area, district: r.district, tehsil: r.tehsil,
+        audience: r.audience, status: r.status, closedAt: r.closed_at, views: r.views, createdAt: r.created_at,
       };
     },
     async addItem({ photoUris, place, ...item }) {
@@ -195,9 +204,10 @@ export function createSupabaseApi(url: string, key: string): Api {
       const deleted = await rows(db.from('items').delete().eq('id', id).select('photos'));
       await removePhotos(deleted.flatMap((r) => r.photos)).catch(() => {});
     },
+    viewItem: (id) => run(db.rpc('view_item', { item: id })),
     async myItems() {
       const found = await rows(db.from('items').select('*, requests(count)').eq('owner', await uid()).order('created_at', { ascending: false }));
-      return found.map((r) => ({ id: r.id, title: r.title, category: r.category, photos: photoUrls(r.photos), status: r.status, asks: r.requests[0]?.count ?? 0 }));
+      return found.map((r) => ({ id: r.id, title: r.title, category: r.category, photos: photoUrls(r.photos), status: r.status, views: r.views, asks: r.requests[0]?.count ?? 0 }));
     },
 
     async myAskFor(itemId) {
@@ -218,10 +228,11 @@ export function createSupabaseApi(url: string, key: string): Api {
     choose: (askId) => run<string>(db.rpc('choose_request', { req: askId })),
     reopen: (itemId) => run(db.rpc('reopen_item', { item: itemId })),
     markGiven: (itemId) => run(db.rpc('mark_given', { item: itemId })),
+    closeItem: (itemId) => run(db.rpc('close_item', { item: itemId })),
 
-    async needs({ place, radiusKm, category }) {
-      const found = await rows(db.rpc('nearby_needs', { my_lat: place.lat, my_lng: place.lng, radius_km: radiusKm, cat: category }));
-      return found.map((r) => ({ id: r.id, userId: r.user_id, userName: r.user_name, title: r.title, description: r.description, category: r.category, area: r.area, createdAt: r.created_at, distanceKm: r.distance_km }));
+    async needs(query) {
+      const found = await rows(db.rpc('nearby_needs', reach(query)));
+      return found.map((r) => ({ id: r.id, userId: r.user_id, userName: r.user_name, title: r.title, description: r.description, category: r.category, area: r.area, district: r.district, tehsil: r.tehsil, createdAt: r.created_at, distanceKm: r.distance_km }));
     },
     async addNeed({ place, ...need }) {
       await run(db.from('needs').insert({ ...need, ...place }));

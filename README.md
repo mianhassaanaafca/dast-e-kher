@@ -87,6 +87,10 @@ The stores remain possible later: use `eas.json` with `--profile production`, an
 
 ## Running it
 
-- Reports: Supabase → Table editor → `reports`. Three different people reporting a post hides it automatically. To restore it, set its `status` back and mark the reports `resolved`. The terms promise a review within 24 hours.
+- Posts go from open to reserved to given and closed. The hourly timer from section 1 removes closed posts and their photos after 3 days, and chat files after 7.
+- Male or female and the date of birth are in the table `private_details`. People save them once; to correct a mistake, change the row there.
+- `src/lib/places.json` holds every province, district and tehsil. Tehsils without a known position use their district's.
+- Reports: Supabase → Table editor → `reports`. Three different people reporting a post hides it automatically. To restore it, set its `status` back and mark the reports `resolved`.
+- Three different people reporting a person or that person's posts suspends the account. To lift it, mark those reports `resolved` and delete the person's row in `suspensions`. The terms promise a review within 24 hours.
 - Add local-language words to `banned_words`. The starting list is short.
 - To remove a person, delete them in Authentication → Users.

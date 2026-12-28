@@ -3,9 +3,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Button, CategoryPicker, Chip, Field, IconButton, Photo, Screen, T, C, styles } from '../components/ui';
+import { PlaceLine } from '../components/place';
 import { useApp } from '../lib/app';
 import { cleanPhoto } from '../lib/media';
-import { CONDITIONS, type Category, type Condition } from '../lib/types';
+import { AUDIENCES, CONDITIONS, type Audience, type Category, type Condition } from '../lib/types';
 
 const MAX_PHOTOS = 4;
 
@@ -16,7 +17,9 @@ export default function Give() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
   const [condition, setCondition] = useState<Condition>('good');
-  const [area, setArea] = useState(place?.area ?? '');
+  const [audience, setAudience] = useState<Audience>('both');
+  const [typedArea, setArea] = useState<string | null>(null);
+  const area = typedArea ?? place?.area ?? '';
 
   const add = (camera: boolean) => attempt(async () => {
     if (camera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) throw new Error('camera');
@@ -34,7 +37,7 @@ export default function Give() {
     if (!category) return notify(t('needCategory'));
     if (area.trim().length < 2 || !place) return notify(t('needArea'));
     await attempt(async () => {
-      const id = await api.addItem({ title: title.trim(), description: description.trim(), category, condition, photoUris: photos, place: { ...place, area: area.trim() } });
+      const id = await api.addItem({ title: title.trim(), description: description.trim(), category, condition, audience, photoUris: photos, place: { ...place, area: area.trim() } });
       notify(t('posted'));
       router.replace(`/item/${id}`);
     });
@@ -72,6 +75,12 @@ export default function Give() {
         <View style={styles.wrap}>{CONDITIONS.map((c) => <Chip key={c} label={t(c)} on={c === condition} onPress={() => setCondition(c)} />)}</View>
       </View>
       <Field label={t('description')} hint={t('descriptionHint')} value={description} onChangeText={setDescription} multiline maxLength={1000} />
+      <View style={{ gap: 10 }}>
+        <T bold>{t('audience')}</T>
+        <View style={styles.wrap}>{AUDIENCES.map((a) => <Chip key={a} label={t(`aud_${a}`)} on={a === audience} onPress={() => setAudience(a)} />)}</View>
+        <T size="small" color={C.muted}>{t('audienceHint')}</T>
+      </View>
+      <PlaceLine />
       <Field label={t('area')} hint={t('areaPrivate')} value={area} onChangeText={setArea} maxLength={80} />
     </Screen>
   );

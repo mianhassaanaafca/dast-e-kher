@@ -20,7 +20,7 @@ export function createDemoApi(): Api {
   const blockedIds = new Set<string>();
 
   const sample = (id: string, owner: string, title: string, category: Item['category'], condition: Item['condition'], area: string, km: number, hours: number, description: string): DemoItem =>
-    ({ id, owner, ownerName: '', ownerSince: since, title, category, condition, area, km, description, photos: [], status: 'available', createdAt: ago(hours) });
+    ({ id, owner, ownerName: '', ownerSince: since, title, category, condition, area, district: null, tehsil: null, audience: 'both', km, description, photos: [], status: 'available', closedAt: null, views: owner === ME ? 12 : 0, createdAt: ago(hours) });
   let items: DemoItem[] = [
     sample('s1', 'ayesha', 'Pedestal fan', 'electronics', 'good', 'Near the main market', 1, 3, 'Works on all three speeds. We moved to a house with ceiling fans.'),
     sample('s2', 'bilal', 'Class 9 and 10 science books', 'books', 'used', 'Near the college', 2, 8, 'Physics, chemistry and biology. A few pages have pencil notes.'),
@@ -35,8 +35,8 @@ export function createDemoApi(): Api {
     { id: 'a2', itemId: 'mine', userId: 'usman', userName: 'Usman', note: 'I cook for four students in our hostel. I can collect it any evening.', status: 'pending' },
   ];
   let needs: Need[] = [
-    { id: 'n1', userId: 'usman', userName: 'Usman', title: 'Reading glasses, +2.0', description: 'For my father. An old frame is fine.', category: 'other', area: 'Near the hospital', createdAt: ago(6), distanceKm: 4 },
-    { id: 'n2', userId: 'hina', userName: 'Hina', title: 'School bag for class 3', description: '', category: 'kids', area: 'Near the park', createdAt: ago(28), distanceKm: 3 },
+    { id: 'n1', userId: 'usman', userName: 'Usman', title: 'Reading glasses, +2.0', description: 'For my father. An old frame is fine.', category: 'other', area: 'Near the hospital', district: null, tehsil: null, createdAt: ago(6), distanceKm: 4 },
+    { id: 'n2', userId: 'hina', userName: 'Hina', title: 'School bag for class 3', description: '', category: 'books', area: 'Near the park', district: null, tehsil: null, createdAt: ago(28), distanceKm: 3 },
   ];
   const chats: DemoChat[] = [];
   const messages: Message[] = [];
@@ -47,7 +47,7 @@ export function createDemoApi(): Api {
     me = value;
     listeners.forEach((cb) => cb(value));
   };
-  const signIn = (part: Partial<Me>) => setMe({ id: ME, name: '', email: null, phone: null, since: new Date().toISOString(), ...part });
+  const signIn = (part: Partial<Me>) => setMe({ id: ME, name: '', email: null, phone: null, since: new Date().toISOString(), gender: null, born: null, suspended: false, ...part });
   const find = <T extends { id: string }>(list: T[], id: string) => {
     const found = list.find((x) => x.id === id);
     if (!found) throw new Error('not_allowed');
@@ -94,6 +94,9 @@ export function createDemoApi(): Api {
     async setName(name) {
       if (me) setMe({ ...me, name });
     },
+    async saveProfile(name, gender, born) {
+      if (me) setMe({ ...me, name, gender, born });
+    },
     async signOut() {
       setMe(null);
     },
@@ -105,11 +108,12 @@ export function createDemoApi(): Api {
       setMe(null);
     },
 
-    async items({ radiusKm, category, q, byDistance }) {
+    async items({ within, category, q, byDistance }) {
       await wait();
       const word = q.trim().toLowerCase();
       return items
-        .filter((i) => i.status === 'available' && !blockedIds.has(i.owner) && i.km <= radiusKm)
+        .filter((i) => (i.status === 'available' || i.status === 'reserved') && !blockedIds.has(i.owner) && (typeof within === 'string' || i.km <= within))
+        .filter((i) => i.owner === ME || i.audience === 'both' || i.audience === me?.gender)
         .filter((i) => (!category || i.category === category) && `${i.title} ${i.description}`.toLowerCase().includes(word))
         .sort((a, b) => (byDistance ? a.km - b.km : 0) || b.createdAt.localeCompare(a.createdAt))
         .map(({ km, ...i }) => ({ ...i, distanceKm: km }));
@@ -120,12 +124,13 @@ export function createDemoApi(): Api {
     },
     async addItem({ photoUris, place, ...input }) {
       const id = newId();
-      items.push({ ...input, id, owner: ME, ownerName: '', ownerSince: since, photos: photoUris, area: place.area, km: 0, status: 'available', createdAt: new Date().toISOString() });
+      items.push({ ...input, id, owner: ME, ownerName: '', ownerSince: since, photos: photoUris, area: place.area, district: place.district ?? null, tehsil: place.tehsil ?? null, km: 0, status: 'available', closedAt: null, views: 0, createdAt: new Date().toISOString() });
       return id;
     },
     async deleteItem(id) {
       items = items.filter((i) => i.id !== id);
     },
+    async viewItem() {},
     async myItems() {
       return items.filter((i) => i.owner === ME).map((i) => ({ ...i, asks: asks.filter((a) => a.itemId === i.id).length }));
     },
@@ -158,17 +163,21 @@ export function createDemoApi(): Api {
       asks.filter((a) => a.itemId === itemId && a.status === 'chosen').forEach((a) => (a.status = 'declined'));
     },
     async markGiven(itemId) {
-      find(items, itemId).status = 'given';
+      Object.assign(find(items, itemId), { status: 'given', closedAt: new Date().toISOString() });
+    },
+    async closeItem(itemId) {
+      Object.assign(find(items, itemId), { status: 'given', closedAt: new Date().toISOString() });
+      asks.filter((a) => a.itemId === itemId).forEach((a) => (a.status = 'declined'));
     },
 
-    async needs({ radiusKm, category }) {
+    async needs({ within, category }) {
       await wait();
       return needs
-        .filter((n) => !blockedIds.has(n.userId) && n.distanceKm <= radiusKm && (!category || n.category === category))
+        .filter((n) => !blockedIds.has(n.userId) && (typeof within === 'string' || n.distanceKm <= within) && (!category || n.category === category))
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
     async addNeed({ place, ...input }) {
-      needs.push({ ...input, id: newId(), userId: ME, userName: nameOf(ME), area: place.area, distanceKm: 0, createdAt: new Date().toISOString() });
+      needs.push({ ...input, id: newId(), userId: ME, userName: nameOf(ME), area: place.area, district: place.district ?? null, tehsil: place.tehsil ?? null, distanceKm: 0, createdAt: new Date().toISOString() });
     },
     async deleteNeed(id) {
       needs = needs.filter((n) => n.id !== id);

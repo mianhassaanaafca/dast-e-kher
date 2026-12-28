@@ -4,9 +4,10 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../lib/app';
 import { C, CategoryPicker, Chip, Icon, T, styles } from './ui';
-import type { Category } from '../lib/types';
+import { districtName, tehsilName } from '../lib/places';
+import type { Category, Within } from '../lib/types';
 
-export const RADII = [5, 10, 25, 50];
+const RADII = [5, 10, 25, 50];
 
 /** The current area. Tapping it changes location. */
 export function PlaceBar({ right }: { right?: ReactNode }) {
@@ -27,24 +28,48 @@ export function PlaceBar({ right }: { right?: ReactNode }) {
   );
 }
 
+/** Starts with the person's own district, or 10 km when they have not chosen one. */
 export function useFilters() {
+  const { place } = useApp();
   const [category, setCategory] = useState<Category | null>(null);
-  const [radiusKm, setRadius] = useState(10);
-  return { category, setCategory, radiusKm, setRadius };
+  const [chosen, setWithin] = useState<Within | null>(null);
+  const [km, setKm] = useState(10);
+  const within: Within = chosen !== null && (typeof chosen === 'number' || place?.district) ? chosen : place?.district ? 'district' : km;
+  return { category, setCategory, within, setWithin, km, setKm };
 }
 
 export function Filters({ filters, children }: { filters: ReturnType<typeof useFilters>; children?: ReactNode }) {
-  const { t } = useApp();
-  const { category, setCategory, radiusKm, setRadius } = filters;
+  const { t, lang, place } = useApp();
+  const { category, setCategory, within, setWithin, km, setKm } = filters;
+  const byKm = typeof within === 'number';
+  const distance = () => {
+    const next = byKm ? RADII[(RADII.indexOf(km) + 1) % RADII.length] : km; // the first tap switches to distance, later taps change it
+    setKm(next);
+    setWithin(next);
+  };
   return (
     <View style={{ gap: 12 }}>
       <CategoryPicker all value={category} onChange={setCategory} />
       <View style={[styles.wrap, { paddingHorizontal: 16 }]}>
-        <Chip icon="navigate" label={t('within', { n: radiusKm })} on={false} onPress={() => setRadius(RADII[(RADII.indexOf(radiusKm) + 1) % RADII.length])} />
+        {place?.district && place.tehsil && (
+          <>
+            <Chip label={t('inTehsil', { n: tehsilName(place.district, place.tehsil, lang) })} on={within === 'tehsil'} onPress={() => setWithin('tehsil')} />
+            <Chip label={t('inDistrict', { n: districtName(place.district, lang) })} on={within === 'district'} onPress={() => setWithin('district')} />
+          </>
+        )}
+        <Chip icon="navigate" label={t('within', { n: km })} on={byKm && !!place?.district} onPress={distance} />
         {children}
       </View>
     </View>
   );
 }
 
-export const roughKm = (km: number) => Math.max(1, Math.round(km));
+/** Where a post is, for lists: its tehsil, and a rough distance when it is not in the person's own tehsil. */
+export function useWhere() {
+  const { t, lang, place } = useApp();
+  return (post: { area: string; district: string | null; tehsil: string | null; distanceKm: number }) => {
+    const name = post.district && post.tehsil ? tehsilName(post.district, post.tehsil, lang) : post.area;
+    if (post.district && post.district === place?.district && post.tehsil === place.tehsil) return name;
+    return `${name} · ${t('aboutKm', { n: Math.max(1, Math.round(post.distanceKm)) })}`;
+  };
+}

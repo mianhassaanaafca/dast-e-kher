@@ -2,9 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { Avatar, Button, C, Empty, Field, IconButton, Loading, Notice, Photo, Screen, T, Tag, styles } from '../../components/ui';
+import { whereLine } from '../../components/place';
+import { Steps } from '../../components/steps';
 import { confirm, useApp, useLoad } from '../../lib/app';
 import type { Ask, Item } from '../../lib/types';
-import { monthYear } from '../(tabs)/account';
+import { fullDate, monthYear } from '../(tabs)/account';
+
+const CLOSED_DAYS = 3; // the server removes closed posts after this long
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -12,6 +16,7 @@ export default function ItemScreen() {
   const { data, failed, reload } = useLoad(async () => {
     const item = await api.item(id);
     const mine = !!item && item.owner === me?.id;
+    if (item && !mine) api.viewItem(id).catch(() => {});
     const myAsk = item && me && !mine ? await api.myAskFor(id) : null;
     return {
       item, mine, myAsk,
@@ -39,9 +44,12 @@ export default function ItemScreen() {
         <View style={styles.wrap}>
           <Tag label={t(item.category)} />
           <Tag label={`${t('condition')}: ${t(item.condition)}`} />
-          {item.status !== 'available' && <Tag tone={item.status === 'given' ? 'ok' : 'warn'} label={t(item.status)} />}
+          {item.audience !== 'both' && <Tag icon="people" label={t(item.audience === 'male' ? 'forMen' : 'forWomen')} />}
+          {mine && <Tag icon="eye-outline" label={t('views', { n: item.views })} />}
         </View>
-        <T color={C.muted}>{item.area}</T>
+        <Steps status={item.status} />
+        {item.status === 'given' && item.closedAt && <T size="small" color={C.muted}>{t('removedOn', { d: fullDate(new Date(Date.parse(item.closedAt) + CLOSED_DAYS * 864e5).toISOString(), lang) })}</T>}
+        <T color={C.muted}>{whereLine(item, lang)}</T>
         {!!item.description && <T>{item.description}</T>}
       </View>
 
@@ -76,7 +84,7 @@ function AskBox({ item, ask, chatId, reload }: { item: Item; ask: Ask | null; ch
       </View>
     );
   }
-  if (item.status !== 'available') return <T bold>{t('gone')}</T>;
+  if (item.status !== 'available') return <T bold>{t(item.status === 'reserved' ? 'reservedNow' : 'gone')}</T>;
   if (!open) return <Button label={t('askFor')} icon="hand-left" onPress={() => needAccount() && setOpen(true)} />;
   const send = async () => {
     if (note.trim().length < 3) return notify(t('needNote'));
@@ -123,7 +131,9 @@ function Manage({ item, asks, reload }: { item: Item; asks: Ask[]; reload(): unk
           <Button kind="outline" label={t('reopen')} onPress={() => attempt(() => api.reopen(item.id)).then(reload)} />
         </>
       )}
-      <Button kind="danger" icon="trash-outline" label={t('remove')} onPress={() => act(t('deleteItemSure'), t('remove'), async () => {
+      <T size="lead" bold heading style={{ marginTop: 8 }}>{t('managePost')}</T>
+      {(open || item.status === 'reserved') && <Button kind="outline" icon="checkmark-done" label={t('gaveOutside')} onPress={() => act(t('gaveOutsideSure'), t('closePost'), () => api.closeItem(item.id))} />}
+      <Button kind="danger" icon="trash-outline" label={t('deletePost')} onPress={() => act(t('deleteItemSure'), t('remove'), async () => {
         await api.deleteItem(item.id);
         router.replace('/account');
       })} />

@@ -29,6 +29,9 @@ type App = {
   needAccount(): boolean;
 };
 
+/** Whether this person can use the app: the account has a name, male or female and a date of birth, and is not suspended. */
+export const canEnter = (me: Me | null | undefined) => !!me?.name && !!me.born && !me.suspended;
+
 const Context = createContext<App | null>(null);
 
 export function useApp(): App {
@@ -84,7 +87,7 @@ export function AppProvider({ children, onReady }: { children: ReactNode; onRead
         }
       },
       needAccount() {
-        if (me?.name) return true;
+        if (canEnter(me)) return true;
         router.push('/sign-in');
         return false;
       },

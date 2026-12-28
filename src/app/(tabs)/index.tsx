@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, TextInput, View, useWindowDimensions } from 'react-native';
-import { Filters, PlaceBar, roughKm, useFilters } from '../../components/nearby';
-import { Button, C, Chip, Empty, Icon, Loading, Photo, T, styles } from '../../components/ui';
+import { Filters, PlaceBar, useFilters, useWhere } from '../../components/nearby';
+import { Button, C, Chip, Empty, Icon, Loading, Photo, STATUS_TONE, T, Tag, styles } from '../../components/ui';
 import { UpdateNotice } from '../../components/update';
 import { useApp, useLoad } from '../../lib/app';
 
@@ -20,10 +20,11 @@ export default function Home() {
     return () => clearTimeout(id);
   }, [typed]);
 
-  const { category, radiusKm } = filters;
+  const where = useWhere();
+  const { category, within } = filters;
   const { data, failed, reload } = useLoad(
-    () => api.items({ place: place!, radiusKm, category, q, byDistance }),
-    [place, radiusKm, category, q, byDistance],
+    () => api.items({ place: place!, within, category, q, byDistance }),
+    [place, within, category, q, byDistance],
   );
   const give = () => needAccount() && router.push('/give');
 
@@ -42,6 +43,7 @@ export default function Home() {
         ListHeaderComponent={
           <View style={{ gap: 14, paddingTop: 8 }}>
             <UpdateNotice style={{ marginHorizontal: 16 }} />
+            <Button kind="outline" icon="hand-left-outline" label={t('needSomething')} onPress={() => needAccount() && router.push('/new-need')} style={{ marginHorizontal: 16 }} />
             <View style={{ marginHorizontal: 16, justifyContent: 'center' }}>
               <TextInput
                 value={typed}
@@ -67,8 +69,9 @@ export default function Home() {
         renderItem={({ item }) => (
           <Pressable role="link" accessibilityLabel={item.title} onPress={() => router.push(`/item/${item.id}`)} style={({ pressed }) => ({ flex: 1, maxWidth: `${100 / columns}%`, gap: 6, opacity: pressed ? 0.8 : 1 })}>
             <Photo uri={item.photos[0]} category={item.category} label={item.title} style={{ width: '100%', aspectRatio: 1, borderRadius: 12 }} />
+            {item.status === 'reserved' && <Tag tone={STATUS_TONE.reserved} label={t('reserved')} />}
             <T bold lines={2}>{item.title}</T>
-            <T size="small" color={C.muted} lines={1}>{t('aboutKm', { n: roughKm(item.distanceKm) })}</T>
+            <T size="small" color={C.muted} lines={1}>{where(item)}</T>
           </Pressable>
         )}
       />

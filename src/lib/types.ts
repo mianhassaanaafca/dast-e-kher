@@ -1,5 +1,5 @@
 export const CATEGORIES = [
-  'clothes', 'books', 'furniture', 'electronics', 'kitchen', 'kids',
+  'clothes', 'books', 'furniture', 'electronics', 'kitchen',
   'sports', 'plants', 'building', 'food', 'pets', 'other',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -7,11 +7,15 @@ export type Category = (typeof CATEGORIES)[number];
 export const CONDITIONS = ['new', 'good', 'used', 'repair'] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
-export type Place = { area: string; lat: number; lng: number };
+/** `district` and `tehsil` are English names from places.json. `area` is what the person typed and may be more exact. */
+export type Place = { area: string; lat: number; lng: number; district?: string; tehsil?: string };
+export type Gender = 'male' | 'female';
+export const AUDIENCES = ['both', 'male', 'female'] as const;
+export type Audience = (typeof AUDIENCES)[number];
 export type Provider = 'google' | 'apple';
 export type Contact = { kind: 'email' | 'phone'; value: string };
 /** The signed-in person. Email and phone come from the private login system, never from a public table. */
-export type Me = { id: string; name: string; email: string | null; phone: string | null; since: string };
+export type Me = { id: string; name: string; email: string | null; phone: string | null; since: string; gender: Gender | null; born: string | null; suspended: boolean };
 
 export type Item = {
   id: string;
@@ -24,11 +28,17 @@ export type Item = {
   condition: Condition;
   photos: string[]; // full URLs
   area: string;
+  district: string | null;
+  tehsil: string | null;
+  audience: Audience;
+  /** available: open. given: closed, and removed 3 days after closedAt. */
   status: 'available' | 'reserved' | 'given' | 'hidden';
+  closedAt: string | null;
+  views: number; // different people, not counting the owner
   createdAt: string;
 };
-export type NearbyItem = Pick<Item, 'id' | 'title' | 'category' | 'photos' | 'area' | 'createdAt'> & { distanceKm: number };
-export type MyItem = Pick<Item, 'id' | 'title' | 'category' | 'photos' | 'status'> & { asks: number };
+export type NearbyItem = Pick<Item, 'id' | 'title' | 'category' | 'photos' | 'area' | 'district' | 'tehsil' | 'status' | 'createdAt'> & { distanceKm: number };
+export type MyItem = Pick<Item, 'id' | 'title' | 'category' | 'photos' | 'status' | 'views'> & { asks: number };
 
 export type Need = {
   id: string;
@@ -38,6 +48,8 @@ export type Need = {
   description: string;
   category: Category;
   area: string;
+  district: string | null;
+  tehsil: string | null;
   createdAt: string;
   distanceKm: number;
 };
@@ -57,8 +69,10 @@ export type Message = {
 /** A file on this device, ready to send. */
 export type ChatFile = { kind: 'photo' | 'video' | 'voice'; uri: string; type: string; seconds?: number };
 
-export type ItemQuery = { place: Place; radiusKm: number; category: Category | null; q: string; byDistance: boolean };
-export type NewItem = Pick<Item, 'title' | 'description' | 'category' | 'condition'> & { photoUris: string[]; place: Place };
+/** A distance in km, or everything in the person's own tehsil or district. */
+export type Within = number | 'tehsil' | 'district';
+export type ItemQuery = { place: Place; within: Within; category: Category | null; q: string; byDistance: boolean };
+export type NewItem = Pick<Item, 'title' | 'description' | 'category' | 'condition' | 'audience'> & { photoUris: string[]; place: Place };
 export type NewNeed = Pick<Need, 'title' | 'description' | 'category'> & { place: Place };
 export type ReportKind = 'item' | 'need' | 'user';
 
@@ -75,6 +89,8 @@ export interface Api {
   changeContact(to: Contact): Promise<void>;
   confirmContact(to: Contact, code: string): Promise<void>;
   setName(name: string): Promise<void>;
+  /** Finishes a new account. Gender and birth date are private and can be saved only once. */
+  saveProfile(name: string, gender: Gender, born: string): Promise<void>;
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
 
@@ -82,6 +98,8 @@ export interface Api {
   item(id: string): Promise<Item | null>;
   addItem(input: NewItem): Promise<string>;
   deleteItem(id: string): Promise<void>;
+  /** Counts this person as someone who looked at the post. */
+  viewItem(id: string): Promise<void>;
   myItems(): Promise<MyItem[]>;
 
   myAskFor(itemId: string): Promise<Ask | null>;
@@ -94,8 +112,10 @@ export interface Api {
   choose(askId: string): Promise<string>;
   reopen(itemId: string): Promise<void>;
   markGiven(itemId: string): Promise<void>;
+  /** Given to someone outside the app: closes the post without choosing anyone. */
+  closeItem(itemId: string): Promise<void>;
 
-  needs(query: Pick<ItemQuery, 'place' | 'radiusKm' | 'category'>): Promise<Need[]>;
+  needs(query: Pick<ItemQuery, 'place' | 'within' | 'category'>): Promise<Need[]>;
   addNeed(input: NewNeed): Promise<void>;
   deleteNeed(id: string): Promise<void>;
   offer(needId: string): Promise<string>;

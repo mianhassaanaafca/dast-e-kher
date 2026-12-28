@@ -1,7 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar, Button, C, Icon, Photo, T, Tag, styles, type IconName } from '../../components/ui';
+import { Avatar, Button, C, Icon, Photo, STATUS_TONE, T, Tag, styles, type IconName } from '../../components/ui';
 import { confirm, useApp, useLoad } from '../../lib/app';
 import { SIGN_IN, SITE_URL, SUPPORT_EMAIL } from '../../lib/config';
 import type { Category } from '../../lib/types';
@@ -42,6 +42,8 @@ export default function Account() {
           <Row icon="person-outline" label={t('name')} value={me.name} action={t('change')} to="/edit-name" />
           {(SIGN_IN.phone || me.phone) && <Row icon="call-outline" label={t('phoneLabel')} value={me.phone ?? t('notAdded')} ltr={!!me.phone} action={t(me.phone ? 'change' : 'add')} to="/edit-contact?kind=phone" />}
           <Row icon="mail-outline" label={t('emailLabel')} value={me.email ?? t('notAdded')} ltr={!!me.email} action={t(me.email ? 'change' : 'add')} to="/edit-contact?kind=email" />
+          {me.gender && <Row icon={me.gender} label={t('gender')} value={t(me.gender)} />}
+          {me.born && <Row icon="calendar-outline" label={t('bornLabel')} value={fullDate(me.born, lang)} />}
         </Group>
       ) : (
         <View style={{ marginHorizontal: 16, padding: 20, gap: 12, borderRadius: 14, backgroundColor: C.primarySoft }}>
@@ -56,7 +58,8 @@ export default function Account() {
           <Group title={t('myItems')}>
             {data?.items.map((i) => (
               <Post key={i.id} id={i.id} title={i.title} photo={i.photos[0]} category={i.category}>
-                <Tag label={t(i.status)} tone={i.status === 'given' ? 'ok' : i.status === 'available' ? 'plain' : 'warn'} />
+                <Tag label={t(i.status)} tone={STATUS_TONE[i.status]} />
+                <Tag icon="eye-outline" label={t('views', { n: i.views })} />
                 {i.status === 'available' && i.asks > 0 && <Tag label={t('requests', { n: i.asks })} tone="ok" />}
               </Post>
             ))}
@@ -94,6 +97,7 @@ export default function Account() {
   );
 }
 
+export const fullDate = (iso: string, lang: string) => new Date(iso).toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 export const monthYear = (iso: string, lang: string) => new Date(iso).toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', { month: 'long', year: 'numeric' });
 
 function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
@@ -110,9 +114,11 @@ function Group({ title, note, children }: { title: string; note?: string; childr
 
 function Row({ icon, label, value, action, to, onPress, ltr }: { icon: IconName; label: string; value?: string; action?: string; to?: Href; onPress?(): void; ltr?: boolean }) {
   const { rtl } = useApp();
+  const fixed = !to && !onPress;
   return (
     <Pressable
-      role="button"
+      role={fixed ? undefined : 'button'}
+      disabled={fixed}
       accessibilityLabel={[label, value, action].filter(Boolean).join(', ')}
       onPress={onPress ?? (() => to && router.push(to))}
       style={({ pressed }) => [styles.row, { paddingHorizontal: 16, paddingVertical: 10, minHeight: 56, borderTopWidth: 1, borderTopColor: C.line }, pressed && { backgroundColor: C.surface }]}>
@@ -121,7 +127,7 @@ function Row({ icon, label, value, action, to, onPress, ltr }: { icon: IconName;
         <T>{label}</T>
         {value && <T size="small" color={C.muted} lines={1} style={ltr && { writingDirection: 'ltr' }}>{value}</T>}
       </View>
-      {action ? <T bold color={C.primary}>{action}</T> : <Icon name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={C.muted} />}
+      {action ? <T bold color={C.primary}>{action}</T> : !fixed && <Icon name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={C.muted} />}
     </Pressable>
   );
 }

@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { About } from '../components/about';
 import { ContactForm } from '../components/contact';
-import { NameForm } from '../components/name';
-import { Button, C, Chip, Field, Screen, T, styles } from '../components/ui';
+import { ProfileForm } from '../components/profile';
+import { Button, C, Chip, Empty, Field, Screen, T, styles } from '../components/ui';
 import { UpdateNotice } from '../components/update';
-import { useApp } from '../lib/app';
-import { SIGN_IN } from '../lib/config';
+import { canEnter, useApp } from '../lib/app';
+import { SIGN_IN, SUPPORT_EMAIL } from '../lib/config';
 import { parseContact } from '../lib/contact';
 import type { Contact } from '../lib/types';
 
@@ -15,13 +15,22 @@ export default function SignIn() {
   const { api, me, t, lang, setLang, attempt } = useApp();
   const [kind, setKind] = useState<Contact['kind']>(SIGN_IN.phone ? 'phone' : 'email');
   const [withPassword, setWithPassword] = useState(false);
-  const done = !!me?.name;
+  const done = canEnter(me);
 
   useEffect(() => {
     if (done) router.replace('/');
   }, [done]);
 
-  if (me) return <Screen title={t('nameTitle')} back={false}>{!done && <NameForm />}</Screen>;
+  if (me?.suspended) {
+    return (
+      <Screen title={t('appName')} back={false}>
+        <Empty icon="ban-outline" title={t('suspended')} hint={t('suspendedHint')} />
+        <Button icon="mail-outline" label={t('help')} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
+        <Button kind="outline" label={t('signOut')} onPress={() => attempt(() => api.signOut())} />
+      </Screen>
+    );
+  }
+  if (me) return <Screen title={t('aboutYou')} back={false}>{!done && <ProfileForm />}</Screen>;
 
   return (
     <Screen

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, CategoryPicker, Field, Screen, T } from '../components/ui';
+import { PlaceLine } from '../components/place';
 import { useApp } from '../lib/app';
 import type { Category } from '../lib/types';
 
@@ -10,7 +11,8 @@ export default function NewNeed() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
-  const [area, setArea] = useState(place?.area ?? '');
+  const [typedArea, setArea] = useState<string | null>(null);
+  const area = typedArea ?? place?.area ?? '';
 
   const post = async () => {
     if (title.trim().length < 3) return notify(t('needTitle'));
@@ -30,6 +32,7 @@ export default function NewNeed() {
         <CategoryPicker value={category} onChange={setCategory} />
       </View>
       <Field label={t('description')} value={description} onChangeText={setDescription} multiline maxLength={1000} />
+      <PlaceLine />
       <Field label={t('yourArea')} hint={t('areaPrivate')} value={area} onChangeText={setArea} maxLength={80} />
     </Screen>
   );

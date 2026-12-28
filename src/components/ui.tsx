@@ -19,7 +19,6 @@ const CATEGORY_LOOK: Record<Category, { icon: IconName; bg: string; fg: string }
   furniture: { icon: 'bed', bg: '#FDF0CF', fg: '#7A5200' },
   electronics: { icon: 'tv', bg: '#DDF3EE', fg: '#0B6B5D' },
   kitchen: { icon: 'restaurant', bg: '#FDE6DA', fg: '#9A3B0E' },
-  kids: { icon: 'balloon', bg: '#EFE5FA', fg: '#6A3AA2' },
   sports: { icon: 'bicycle', bg: '#E4EAFB', fg: '#2F4BA0' },
   plants: { icon: 'leaf', bg: '#E3F2DA', fg: '#3A6B16' },
   building: { icon: 'hammer', bg: '#FDF0CF', fg: '#7A5200' },
@@ -153,9 +152,15 @@ export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
   );
 }
 
-export function Tag({ label, tone = 'plain' }: { label: string; tone?: 'plain' | 'ok' | 'warn' }) {
+export const STATUS_TONE = { available: 'ok', reserved: 'warn', given: 'plain', hidden: 'warn' } as const;
+export function Tag({ label, tone = 'plain', icon }: { label: string; tone?: 'plain' | 'ok' | 'warn'; icon?: IconName }) {
   const [bg, fg] = { plain: [C.line, C.ink], ok: [C.okSoft, C.ok], warn: ['#FDF0CF', '#7A5200'] }[tone];
-  return <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' }}><T size="small" bold color={fg}>{label}</T></View>;
+  return (
+    <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      {icon && <Icon name={icon} size={14} color={fg} />}
+      <T size="small" bold color={fg}>{label}</T>
+    </View>
+  );
 }
 
 export function Notice({ icon, children }: { icon: IconName; children: ReactNode }) {

@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, T } from '../components/ui';
-import { AppProvider, useApp } from '../lib/app';
+import { AppProvider, canEnter, useApp } from '../lib/app';
 import { useUpdateChecks } from '../lib/update';
 
 SplashScreen.preventAutoHideAsync();
@@ -31,7 +31,7 @@ function Shell() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.white, direction: rtl ? 'rtl' : 'ltr' } }}>
         <Stack.Screen name="sign-in" />
         {/* Everything needs an account except sign-in and the public pages: get, privacy, terms and delete-account. */}
-        <Stack.Protected guard={!!me?.name} redirectTo="sign-in">
+        <Stack.Protected guard={canEnter(me)} redirectTo="sign-in">
           {MEMBERS_ONLY.map((name) => <Stack.Screen key={name} name={name} />)}
         </Stack.Protected>
       </Stack>
