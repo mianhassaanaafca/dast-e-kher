@@ -22,6 +22,13 @@ npm run typecheck
 ## 1. Backend (Supabase)
 
 1. Create a project at supabase.com. Open **SQL Editor**, and run each file in `supabase/migrations` once, in order.
+   Then deploy `supabase/functions/delete-old-chat-files` as an Edge Function with JWT checking off, and start its hourly timer (use your own project address):
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select cron.schedule('delete-old-chat-files', '17 * * * *',
+     $$select net.http_post('https://YOUR-PROJECT.supabase.co/functions/v1/delete-old-chat-files')$$);
+   ```
 2. Copy `.env.example` to `.env` and fill in the project URL, the **publishable** key (never the secret key) and your support email.
 3. **Authentication → URL Configuration**: add the redirect addresses `dastekher://auth` and your website address.
 4. **Authentication → Emails**: connect an email-sending service under *SMTP Settings* first; Supabase does not let you edit the templates without one, and the app's email codes need edited templates. Then in *Confirm signup*, *Magic link* and *Change email address*, show the code with `{{ .Token }}`. Under Email settings turn off *Secure email change*, because the app asks for one code, sent to the new address.

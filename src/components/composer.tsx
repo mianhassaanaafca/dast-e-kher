@@ -105,6 +105,7 @@ export function Composer({ chatId, otherName, onSent }: { chatId: string; otherN
           <Button kind="outline" icon="images" label={t('photoOrVideo')} onPress={() => media(false)} />
           {Platform.OS !== 'web' && <Button kind="outline" icon="camera" label={t('takePhoto')} onPress={() => media(true)} />}
           <Button kind="outline" icon="location" label={t('shareLocation')} onPress={location} />
+          <T size="small" color={C.muted}>{t('filesKept')}</T>
         </View>
       )}
       <View style={[styles.row, { gap: 4, alignItems: 'flex-end' }]}>

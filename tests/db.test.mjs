@@ -22,7 +22,7 @@ const addItem = (uid, title = 'Pedestal fan', lat = 33.72148, lng = 73.05627) =>
 
 before(async () => {
   await db.exec(`
-    create role anon; create role authenticated;
+    create role anon; create role authenticated; create role service_role;
     create schema auth; create schema storage;
     create table auth.users (id uuid primary key, email text, phone text, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
@@ -33,7 +33,7 @@ before(async () => {
     create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
     grant usage on schema auth, storage, public to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated;`);
-  for (const file of ['0001_init', '0002_members_only', '0003_chat_before_choosing', '0004_chat_media']) await db.exec(readFileSync(new URL(`../supabase/migrations/${file}.sql`, import.meta.url), 'utf8'));
+  for (const file of ['0001_init', '0002_members_only', '0003_chat_before_choosing', '0004_chat_media', '0005_delete_old_chat_files']) await db.exec(readFileSync(new URL(`../supabase/migrations/${file}.sql`, import.meta.url), 'utf8'));
   for (const id of [ali, sara, omar, zoya]) await db.query('insert into auth.users (id) values ($1)', [id]);
   item = await addItem(ali);
 });
@@ -146,6 +146,16 @@ test('chat messages: photo, voice and location, each with the right parts', asyn
   await assert.rejects(as(sara, file, [chat, 'photo', null, null]), /messages_content/);
   await assert.rejects(as(sara, `insert into public.messages (chat_id, kind) values ($1, 'location')`, [chat]), /messages_content/);
   await assert.rejects(as(sara, 'insert into public.messages (chat_id) values ($1)', [chat]), /messages_content/); // empty text
+});
+
+test('only chat files older than 7 days are due for deletion, and only the server can list them', async () => {
+  await db.query(`insert into storage.objects (bucket_id, name, created_at) values
+    ('chat', 'x/y/8-days.jpg', now() - interval '8 days'),
+    ('chat', 'x/y/6-days.jpg', now() - interval '6 days'),
+    ('photos', 'y/item.jpg', now() - interval '80 days')`);
+  assert.deepEqual((await db.query('select * from public.old_chat_files() f')).rows, [{ f: 'x/y/8-days.jpg' }]);
+  for (const who of [ali, null]) await assert.rejects(as(who, 'select * from public.old_chat_files()'), /permission denied/);
+  await db.query(`delete from storage.objects where name like 'x/y/%' or bucket_id = 'photos'`);
 });
 
 test('nobody can send more than 50 files a day', async () => {

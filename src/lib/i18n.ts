@@ -73,7 +73,7 @@ const en = {
   e_location: 'We could not get your location. Choose a city instead.', e_location_denied: 'Location is turned off for this app. Choose a city, or allow location in Settings.',
   photo: 'Photo', video: 'Video', voice: 'Voice message', place: 'Location', play: 'Play', pause: 'Pause', playVideo: 'Play video', openMap: 'Open in Maps',
   addToChat: 'Add a photo, video or location', photoOrVideo: 'Photo or video', shareLocation: 'Send my location', shareLocationSure: 'Send {n} exactly where you are now? Only do this if you are in a public place.',
-  recordVoice: 'Record a voice message', recording: 'Recording', dropVoice: 'Delete recording',
+  recordVoice: 'Record a voice message', recording: 'Recording', dropVoice: 'Delete recording', fileGone: 'deleted after 7 days', filesKept: 'Photos, videos and voice messages are deleted after 7 days.',
   e_microphone: 'Allow the microphone in Settings to record a voice message.', e_position: 'We could not get your location. Allow location for this app and try again.', e_too_big: 'That video is too big. Choose one under 20 MB.', e_file_type: 'That kind of file cannot be sent.',
   e_camera: 'Allow the camera in Settings to take a photo.', e_rate: 'Too many tries. Wait a minute and try again.',
 };
@@ -156,7 +156,7 @@ const ur: Record<Key, string> = {
   e_location: 'آپ کا مقام نہیں مل سکا۔ شہر چن لیں۔', e_location_denied: 'اس ایپ کے لیے مقام بند ہے۔ شہر چنیں، یا سیٹنگز میں اجازت دیں۔',
   photo: 'تصویر', video: 'ویڈیو', voice: 'صوتی پیغام', place: 'مقام', play: 'چلائیں', pause: 'روکیں', playVideo: 'ویڈیو چلائیں', openMap: 'نقشے میں کھولیں',
   addToChat: 'تصویر، ویڈیو یا مقام شامل کریں', photoOrVideo: 'تصویر یا ویڈیو', shareLocation: 'میرا مقام بھیجیں', shareLocationSure: '{n} کو اپنا موجودہ درست مقام بھیجیں؟ صرف تب بھیجیں جب آپ کسی عوامی جگہ پر ہوں۔',
-  recordVoice: 'صوتی پیغام ریکارڈ کریں', recording: 'ریکارڈنگ', dropVoice: 'ریکارڈنگ حذف کریں',
+  recordVoice: 'صوتی پیغام ریکارڈ کریں', recording: 'ریکارڈنگ', dropVoice: 'ریکارڈنگ حذف کریں', fileGone: '7 دن بعد حذف ہو گیا', filesKept: 'تصاویر، ویڈیوز اور صوتی پیغامات 7 دن بعد حذف ہو جاتے ہیں۔',
   e_microphone: 'صوتی پیغام کے لیے سیٹنگز میں مائیکروفون کی اجازت دیں۔', e_position: 'آپ کا مقام نہیں مل سکا۔ اس ایپ کو مقام کی اجازت دے کر دوبارہ کوشش کریں۔', e_too_big: 'یہ ویڈیو بہت بڑی ہے۔ 20 ایم بی سے چھوٹی چنیں۔', e_file_type: 'اس قسم کی فائل نہیں بھیجی جا سکتی۔',
   e_camera: 'تصویر لینے کے لیے سیٹنگز میں کیمرے کی اجازت دیں۔', e_rate: 'بہت زیادہ کوششیں۔ ایک منٹ بعد دوبارہ کریں۔',
 };
