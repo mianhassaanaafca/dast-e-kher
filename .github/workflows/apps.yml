@@ -7,6 +7,7 @@ permissions:
 env:
   RELEASE: '1'
   EXPO_NO_TELEMETRY: '1'
+  EXPO_PUBLIC_BUILD: ${{ github.run_number }} # lets installed apps notice a newer build
 defaults:
   run:
     shell: bash
@@ -70,6 +71,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { path: files, merge-multiple: true }
+      - run: echo "$GITHUB_RUN_NUMBER" > files/version.txt
       - run: gh release create "build-$GITHUB_RUN_NUMBER" files/* --repo "$GITHUB_REPOSITORY" --title "Dast-e-kher (build $GITHUB_RUN_NUMBER)" --notes "Android, Windows and Mac apps." --latest
         env:
           GH_TOKEN: ${{ github.token }}
