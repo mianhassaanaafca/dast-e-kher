@@ -12,15 +12,16 @@ export default function ItemScreen() {
   const { data, failed, reload } = useLoad(async () => {
     const item = await api.item(id);
     const mine = !!item && item.owner === me?.id;
+    const myAsk = item && me && !mine ? await api.myAskFor(id) : null;
     return {
-      item, mine,
+      item, mine, myAsk,
       asks: mine ? await api.asksFor(id) : [],
-      myAsk: item && me && !mine ? await api.myAskFor(id) : null,
+      chatId: myAsk ? (await api.chats()).find((c) => c.itemId === id)?.id : undefined,
     };
   }, [id, me?.id]);
 
   if (!data) return <Screen title=""><Loading failed={failed} retry={reload} /></Screen>;
-  const { item, mine, asks, myAsk } = data;
+  const { item, mine, asks, myAsk, chatId } = data;
   if (!item) return <Screen title=""><Empty icon="gift-outline" title={t('gone')} /></Screen>;
 
   return (
@@ -53,7 +54,7 @@ export default function ItemScreen() {
               <T size="small" color={C.muted}>{t('memberSince', { d: monthYear(item.ownerSince, lang) })}</T>
             </View>
           </View>
-          <AskBox item={item} ask={myAsk} reload={reload} />
+          <AskBox item={item} ask={myAsk} chatId={chatId} reload={reload} />
         </>
       )}
       <Notice icon="shield-checkmark">{t('safety')}</Notice>
@@ -62,7 +63,7 @@ export default function ItemScreen() {
   );
 }
 
-function AskBox({ item, ask, reload }: { item: Item; ask: Ask | null; reload(): unknown }) {
+function AskBox({ item, ask, chatId, reload }: { item: Item; ask: Ask | null; chatId?: string; reload(): unknown }) {
   const { api, t, needAccount, attempt, notify } = useApp();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -71,7 +72,7 @@ function AskBox({ item, ask, reload }: { item: Item; ask: Ask | null; reload(): 
     return (
       <View style={{ gap: 12 }}>
         <T bold>{text}</T>
-        {ask.status === 'chosen' && <Button label={t('chats')} icon="chatbubbles" onPress={() => router.navigate('/chats')} />}
+        {chatId && <Button label={t('chat')} icon="chatbubbles" onPress={() => router.push(`/chat/${chatId}`)} />}
       </View>
     );
   }
@@ -95,11 +96,12 @@ function Manage({ item, asks, reload }: { item: Item; asks: Ask[]; reload(): unk
     if (await confirm(question, yes, t('cancel'))) await attempt(action).then(reload);
   };
   const choose = (a: Ask) => act(t('chooseSure', { n: a.userName }), t('choose', { n: a.userName }), async () => router.push(`/chat/${await api.choose(a.id)}`));
+  const chat = (a: Ask) => attempt(async () => router.push(`/chat/${await api.chatWith(a.id)}`));
   const open = item.status === 'available';
   return (
     <View style={{ gap: 14 }}>
       <T size="lead" bold heading>{t('whoAsked')}</T>
-      {asks.length === 0 && <T color={C.muted}>{t('noAsks')}</T>}
+      {asks.length === 0 ? <T color={C.muted}>{t('noAsks')}</T> : open && <T color={C.muted}>{t('chatFirst')}</T>}
       {asks.map((a) => (
         <View key={a.id} style={{ gap: 8, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.line }}>
           <View style={styles.row}>
@@ -109,7 +111,10 @@ function Manage({ item, asks, reload }: { item: Item; asks: Ask[]; reload(): unk
             <IconButton icon="flag-outline" label={t('report')} color={C.muted} onPress={() => router.push(`/report?kind=user&id=${a.userId}&user=${a.userId}&name=${encodeURIComponent(a.userName)}`)} />
           </View>
           <T>{a.note}</T>
-          {open && <Button kind="outline" label={t('choose', { n: a.userName })} onPress={() => choose(a)} style={{ alignSelf: 'flex-start' }} />}
+          <View style={styles.wrap}>
+            {(open || item.status === 'reserved') && <Button icon="chatbubbles" label={t('chat')} onPress={() => chat(a)} />}
+            {open && <Button kind="outline" label={t('choose', { n: a.userName })} onPress={() => choose(a)} />}
+          </View>
         </View>
       ))}
       {item.status === 'reserved' && (

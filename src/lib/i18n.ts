@@ -13,7 +13,7 @@ const en = {
 
   condition: 'Condition', category: 'Category', giver: 'Given by', memberSince: 'Member since {d}',
   askFor: 'Ask for this item', askWhy: 'Tell the giver why you need it', askHint: 'A sentence or two is enough.', sendAsk: 'Send request',
-  asked: 'You asked for this. The giver will choose someone.', chosenYou: 'You were chosen. Arrange pickup in Chats.', notChosen: 'The giver chose someone else this time.',
+  asked: 'You asked for this. The giver may chat with you before choosing.', chosenYou: 'You were chosen. Arrange pickup in the chat.', notChosen: 'The giver chose someone else this time.',
   reserved: 'Reserved', given: 'Given', available: 'Available', hidden: 'Hidden for review', gone: 'This item is no longer available.',
   safety: 'Meet in a busy public place, in daylight. Never pay anything: every item here is free.',
   meetPlaces: 'Find a public place to meet',
@@ -21,7 +21,8 @@ const en = {
   reportWhy: 'What is wrong?', rSelling: 'Asking for money', rFake: 'Fake or misleading', rOffensive: 'Offensive or sexual', rUnsafe: 'Unsafe or illegal', rHarass: 'Harassment',
   reported: 'Thank you. We will review this.',
 
-  whoAsked: 'Who asked', noAsks: 'Nobody has asked yet.', choose: 'Give to {n}', chooseSure: 'Give this to {n}? A private chat will open so you can arrange pickup.',
+  whoAsked: 'Who asked', noAsks: 'Nobody has asked yet.', choose: 'Give to {n}', chooseSure: 'Give this to {n}? It will be reserved for them.', chat: 'Chat', chatFirst: 'Chat with anyone first if you like. Nothing is promised until you choose who gets it.',
+  theyWrote: '{n} asked for this and wrote:', undecided: 'The giver has not decided yet.', chosenHere: 'You were chosen. Agree on a time and place here.', keptForOther: 'You reserved this for someone else.',
   markGiven: 'Mark as given', markGivenSure: 'Has the item been handed over?', reopen: 'Choose someone else', deleteItemSure: 'Delete this post? This cannot be undone.',
   requests: '{n} asked',
 
@@ -33,13 +34,13 @@ const en = {
   needsTitle: 'Needed nearby', needsHint: 'Have one of these at home? Offer it.', askNeed: 'Ask for something', needTitleLabel: 'What do you need?', postNeed: 'Post request', needPosted: 'Your request is posted.',
   offer: 'I have this', noNeeds: 'No requests nearby', deleteNeedSure: 'Delete this request?',
 
-  noChats: 'No chats yet', noChatsHint: 'A chat opens when a giver chooses you, or when you offer something someone needs.', writeMessage: 'Write a message', send: 'Send', newChat: 'Say salam and agree on a place to meet.', you: 'You',
+  noChats: 'No chats yet', noChatsHint: 'A chat opens when a giver wants to talk to you, or when you offer something someone needs.', writeMessage: 'Write a message', send: 'Send', newChat: 'Say salam and ask anything you want to know.', you: 'You',
 
   updateTitle: 'Update available', updateNow: 'Update', checkUpdate: 'Check', appVersion: 'App version', upToDate: 'You have the newest version.',
   updateAndroid: 'When the download finishes, open the file and tap Update. You stay signed in.',
   updateWindows: 'When the download finishes, open the file and follow the steps. You stay signed in.',
   updateMac: 'When the download finishes, close Dast-e-kher, open the file and drag the app into Applications. Choose Replace. You stay signed in.',
-  about: 'Post things you no longer use. People nearby ask for them and you choose who receives each one. Then you agree on a place to meet in a private chat. No selling and no ads.',
+  about: 'Post things you no longer use. People nearby ask for them. Chat in private, choose who receives each one and agree on a place to meet. No selling and no ads.',
   signIn: 'Sign in', signInTitle: 'Sign in or create an account', signInHint: 'New here? An account is made for you automatically.', signInNeeded: 'Sign in to continue',
   withGoogle: 'Continue with Google', withApple: 'Continue with Apple', or: 'or', phone: 'Phone', email: 'Email',
   phoneLabel: 'Phone number', emailLabel: 'Email address', phoneHint: 'For example: 0300 1234567', emailHint: 'name@example.com', sendCode: 'Send code',
@@ -54,7 +55,7 @@ const en = {
   privacy: 'Privacy policy', terms: 'Terms of use', help: 'Contact support', signOut: 'Sign out', deleteAccount: 'Delete account',
   deleteSure: 'Delete your account? Your posts, photos, requests and chats are removed for good.', deleted: 'Your account has been deleted.',
 
-  whereTitle: 'Where are you?', whereHint: 'We use this to show free things near you. Your exact position is never shown or stored on our servers.',
+  whereTitle: 'Where are you?', whereHint: 'We use this to show free things near you. Others see only a rough area, unless you send your location in a chat.',
   useLocation: 'Use my location', orCity: 'Or choose a city', finding: 'Finding you…', yourArea: 'Your area', done: 'Show what’s nearby',
 
   getApp: 'Get the app', openNow: 'Open it now', onIphone: 'iPhone', onAndroid: 'Android', onWindows: 'Windows', onMac: 'Mac',
@@ -70,6 +71,10 @@ const en = {
   e_contact: 'Enter a valid one.', e_banned_words: 'That contains a word we do not allow.', e_contact_details: 'Please leave out phone numbers and emails. Use chat instead.',
   e_too_many_posts: 'You have posted a lot today. Try again tomorrow.', e_not_available: 'Someone has already been chosen.', e_not_allowed: 'That is not possible any more.',
   e_location: 'We could not get your location. Choose a city instead.', e_location_denied: 'Location is turned off for this app. Choose a city, or allow location in Settings.',
+  photo: 'Photo', video: 'Video', voice: 'Voice message', place: 'Location', play: 'Play', pause: 'Pause', playVideo: 'Play video', openMap: 'Open in Maps',
+  addToChat: 'Add a photo, video or location', photoOrVideo: 'Photo or video', shareLocation: 'Send my location', shareLocationSure: 'Send {n} exactly where you are now? Only do this if you are in a public place.',
+  recordVoice: 'Record a voice message', recording: 'Recording', dropVoice: 'Delete recording',
+  e_microphone: 'Allow the microphone in Settings to record a voice message.', e_position: 'We could not get your location. Allow location for this app and try again.', e_too_big: 'That video is too big. Choose one under 20 MB.', e_file_type: 'That kind of file cannot be sent.',
   e_camera: 'Allow the camera in Settings to take a photo.', e_rate: 'Too many tries. Wait a minute and try again.',
 };
 
@@ -91,7 +96,7 @@ const ur: Record<Key, string> = {
 
   condition: 'حالت', category: 'قسم', giver: 'دینے والے', memberSince: '{d} سے رکن',
   askFor: 'یہ چیز مانگیں', askWhy: 'بتائیں کہ آپ کو اس کی ضرورت کیوں ہے', askHint: 'ایک دو جملے کافی ہیں۔', sendAsk: 'درخواست بھیجیں',
-  asked: 'آپ نے یہ چیز مانگی ہے۔ دینے والا کسی کو چنے گا۔', chosenYou: 'آپ کو چنا گیا ہے۔ چیٹ میں ملنے کا وقت طے کریں۔', notChosen: 'اس بار کسی اور کو چنا گیا۔',
+  asked: 'آپ نے یہ چیز مانگی ہے۔ دینے والا چننے سے پہلے آپ سے چیٹ کر سکتا ہے۔', chosenYou: 'آپ کو چنا گیا ہے۔ چیٹ میں ملنے کا وقت طے کریں۔', notChosen: 'اس بار کسی اور کو چنا گیا۔',
   reserved: 'مختص', given: 'دے دی گئی', available: 'دستیاب', hidden: 'جائزے کے لیے چھپی ہوئی', gone: 'یہ چیز اب دستیاب نہیں۔',
   safety: 'دن کے وقت کسی مصروف عوامی جگہ پر ملیں۔ کبھی پیسے نہ دیں: یہاں ہر چیز مفت ہے۔',
   meetPlaces: 'ملنے کے لیے عوامی جگہ تلاش کریں',
@@ -99,7 +104,8 @@ const ur: Record<Key, string> = {
   reportWhy: 'مسئلہ کیا ہے؟', rSelling: 'پیسے مانگ رہے ہیں', rFake: 'جعلی یا گمراہ کن', rOffensive: 'نازیبا یا فحش', rUnsafe: 'خطرناک یا غیر قانونی', rHarass: 'ہراساں کرنا',
   reported: 'شکریہ۔ ہم اس کا جائزہ لیں گے۔',
 
-  whoAsked: 'کس نے مانگا', noAsks: 'ابھی کسی نے نہیں مانگا۔', choose: '{n} کو دیں', chooseSure: 'یہ چیز {n} کو دیں؟ ملنے کا وقت طے کرنے کے لیے نجی چیٹ کھلے گی۔',
+  whoAsked: 'کس نے مانگا', noAsks: 'ابھی کسی نے نہیں مانگا۔', choose: '{n} کو دیں', chooseSure: 'یہ چیز {n} کو دیں؟ یہ ان کے لیے رکھ لی جائے گی۔', chat: 'چیٹ کریں', chatFirst: 'چاہیں تو پہلے کسی سے بھی چیٹ کریں۔ جب تک آپ کسی کو نہ چنیں، کوئی وعدہ نہیں ہوتا۔',
+  theyWrote: '{n} نے یہ چیز مانگی اور لکھا:', undecided: 'دینے والے نے ابھی فیصلہ نہیں کیا۔', chosenHere: 'آپ کو چنا گیا ہے۔ وقت اور جگہ یہیں طے کریں۔', keptForOther: 'آپ نے یہ چیز کسی اور کے لیے رکھی ہے۔',
   markGiven: 'دے دی گئی', markGivenSure: 'کیا چیز حوالے کر دی گئی ہے؟', reopen: 'کسی اور کو چنیں', deleteItemSure: 'یہ پوسٹ حذف کریں؟ یہ واپس نہیں آئے گی۔',
   requests: '{n} درخواستیں',
 
@@ -111,13 +117,13 @@ const ur: Record<Key, string> = {
   needsTitle: 'قریب میں ضرورت ہے', needsHint: 'ان میں سے کچھ گھر پر ہے؟ پیشکش کریں۔', askNeed: 'کچھ مانگیں', needTitleLabel: 'آپ کو کیا چاہیے؟', postNeed: 'درخواست پوسٹ کریں', needPosted: 'آپ کی درخواست پوسٹ ہو گئی۔',
   offer: 'میرے پاس ہے', noNeeds: 'قریب میں کوئی درخواست نہیں', deleteNeedSure: 'یہ درخواست حذف کریں؟',
 
-  noChats: 'ابھی کوئی چیٹ نہیں', noChatsHint: 'چیٹ تب کھلتی ہے جب دینے والا آپ کو چنے، یا آپ کسی کی ضرورت پوری کرنے کی پیشکش کریں۔', writeMessage: 'پیغام لکھیں', send: 'بھیجیں', newChat: 'سلام کریں اور ملنے کی جگہ طے کریں۔', you: 'آپ',
+  noChats: 'ابھی کوئی چیٹ نہیں', noChatsHint: 'چیٹ تب کھلتی ہے جب دینے والا آپ سے بات کرنا چاہے، یا آپ کسی کی ضرورت پوری کرنے کی پیشکش کریں۔', writeMessage: 'پیغام لکھیں', send: 'بھیجیں', newChat: 'سلام کریں اور جو پوچھنا ہو پوچھیں۔', you: 'آپ',
 
   updateTitle: 'نیا ورژن دستیاب ہے', updateNow: 'اپ ڈیٹ کریں', checkUpdate: 'چیک کریں', appVersion: 'ایپ کا ورژن', upToDate: 'آپ کے پاس تازہ ترین ورژن ہے۔',
   updateAndroid: 'ڈاؤن لوڈ مکمل ہونے پر فائل کھولیں اور Update دبائیں۔ آپ سائن اِن رہیں گے۔',
   updateWindows: 'ڈاؤن لوڈ مکمل ہونے پر فائل کھولیں اور ہدایات پر عمل کریں۔ آپ سائن اِن رہیں گے۔',
   updateMac: 'ڈاؤن لوڈ مکمل ہونے پر دستِ خیر بند کریں، فائل کھولیں اور ایپ کو Applications میں ڈالیں۔ پھر Replace چنیں۔ آپ سائن اِن رہیں گے۔',
-  about: 'جو چیزیں آپ استعمال نہیں کرتے وہ پوسٹ کریں۔ قریب کے لوگ مانگتے ہیں اور آپ چنتے ہیں کہ کسے دینی ہے۔ پھر نجی چیٹ میں ملنے کی جگہ طے کریں۔ نہ خرید و فروخت، نہ اشتہارات۔',
+  about: 'جو چیزیں آپ استعمال نہیں کرتے وہ پوسٹ کریں۔ قریب کے لوگ مانگتے ہیں۔ نجی چیٹ میں بات کریں، چنیں کہ کسے دینی ہے اور ملنے کی جگہ طے کریں۔ نہ خرید و فروخت، نہ اشتہارات۔',
   signIn: 'سائن اِن', signInTitle: 'سائن اِن کریں یا اکاؤنٹ بنائیں', signInHint: 'پہلی بار آئے ہیں؟ آپ کا اکاؤنٹ خود بن جائے گا۔', signInNeeded: 'جاری رکھنے کے لیے سائن اِن کریں',
   withGoogle: 'Google سے جاری رکھیں', withApple: 'Apple سے جاری رکھیں', or: 'یا', phone: 'فون', email: 'ای میل',
   phoneLabel: 'فون نمبر', emailLabel: 'ای میل ایڈریس', phoneHint: 'مثلاً: 0300 1234567', emailHint: 'name@example.com', sendCode: 'کوڈ بھیجیں',
@@ -132,7 +138,7 @@ const ur: Record<Key, string> = {
   privacy: 'رازداری کی پالیسی', terms: 'استعمال کی شرائط', help: 'مدد کے لیے رابطہ', signOut: 'سائن آؤٹ', deleteAccount: 'اکاؤنٹ حذف کریں',
   deleteSure: 'اکاؤنٹ حذف کریں؟ آپ کی پوسٹس، تصاویر، درخواستیں اور چیٹ ہمیشہ کے لیے ختم ہو جائیں گی۔', deleted: 'آپ کا اکاؤنٹ حذف کر دیا گیا۔',
 
-  whereTitle: 'آپ کہاں ہیں؟', whereHint: 'اس سے ہم آپ کے قریب کی مفت چیزیں دکھاتے ہیں۔ آپ کا درست مقام نہ دکھایا جاتا ہے، نہ ہمارے سرور پر محفوظ ہوتا ہے۔',
+  whereTitle: 'آپ کہاں ہیں؟', whereHint: 'اس سے ہم آپ کے قریب کی مفت چیزیں دکھاتے ہیں۔ دوسروں کو صرف اندازاً علاقہ نظر آتا ہے، سوائے اس کے کہ آپ خود چیٹ میں اپنا مقام بھیجیں۔',
   useLocation: 'میرا مقام استعمال کریں', orCity: 'یا شہر چنیں', finding: 'مقام تلاش ہو رہا ہے…', yourArea: 'آپ کا علاقہ', done: 'قریب کی چیزیں دکھائیں',
 
   getApp: 'ایپ حاصل کریں', openNow: 'ابھی کھولیں', onIphone: 'آئی فون', onAndroid: 'اینڈرائیڈ', onWindows: 'ونڈوز', onMac: 'میک',
@@ -148,6 +154,10 @@ const ur: Record<Key, string> = {
   e_contact: 'درست معلومات درج کریں۔', e_banned_words: 'اس میں ایسا لفظ ہے جس کی اجازت نہیں۔', e_contact_details: 'فون نمبر اور ای میل نہ لکھیں۔ چیٹ استعمال کریں۔',
   e_too_many_posts: 'آج آپ بہت پوسٹ کر چکے ہیں۔ کل کوشش کریں۔', e_not_available: 'کسی کو پہلے ہی چن لیا گیا ہے۔', e_not_allowed: 'یہ اب ممکن نہیں۔',
   e_location: 'آپ کا مقام نہیں مل سکا۔ شہر چن لیں۔', e_location_denied: 'اس ایپ کے لیے مقام بند ہے۔ شہر چنیں، یا سیٹنگز میں اجازت دیں۔',
+  photo: 'تصویر', video: 'ویڈیو', voice: 'صوتی پیغام', place: 'مقام', play: 'چلائیں', pause: 'روکیں', playVideo: 'ویڈیو چلائیں', openMap: 'نقشے میں کھولیں',
+  addToChat: 'تصویر، ویڈیو یا مقام شامل کریں', photoOrVideo: 'تصویر یا ویڈیو', shareLocation: 'میرا مقام بھیجیں', shareLocationSure: '{n} کو اپنا موجودہ درست مقام بھیجیں؟ صرف تب بھیجیں جب آپ کسی عوامی جگہ پر ہوں۔',
+  recordVoice: 'صوتی پیغام ریکارڈ کریں', recording: 'ریکارڈنگ', dropVoice: 'ریکارڈنگ حذف کریں',
+  e_microphone: 'صوتی پیغام کے لیے سیٹنگز میں مائیکروفون کی اجازت دیں۔', e_position: 'آپ کا مقام نہیں مل سکا۔ اس ایپ کو مقام کی اجازت دے کر دوبارہ کوشش کریں۔', e_too_big: 'یہ ویڈیو بہت بڑی ہے۔ 20 ایم بی سے چھوٹی چنیں۔', e_file_type: 'اس قسم کی فائل نہیں بھیجی جا سکتی۔',
   e_camera: 'تصویر لینے کے لیے سیٹنگز میں کیمرے کی اجازت دیں۔', e_rate: 'بہت زیادہ کوششیں۔ ایک منٹ بعد دوبارہ کریں۔',
 };
 
@@ -158,7 +168,7 @@ export function translate(lang: Lang, key: Key, vars: Record<string, string | nu
 /** The message to show for an error thrown by the Api. */
 export function errorKey(error: unknown): Key {
   const text = error instanceof Error ? error.message : String(error);
-  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'not_available', 'not_allowed', 'location_denied', 'location', 'camera'] as const;
+  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'not_available', 'not_allowed', 'location_denied', 'location', 'camera', 'microphone', 'position', 'too_big', 'file_type'] as const;
   const match = known.find((k) => text === k || (k.includes('_') && text.includes(k)));
   if (match) return `e_${match}`;
   return /rate limit|too_many|security purposes/i.test(text) ? 'e_rate' : 'e_generic';

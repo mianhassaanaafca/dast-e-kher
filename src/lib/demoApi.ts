@@ -11,7 +11,7 @@ const people: Record<string, string> = { ayesha: 'Ayesha', bilal: 'Bilal', hina:
 
 type DemoItem = Item & { km: number };
 type DemoAsk = Ask & { itemId: string };
-type DemoChat = Omit<Chat, 'otherName' | 'lastBody' | 'lastAt'>;
+type DemoChat = Omit<Chat, 'otherName' | 'lastBody' | 'lastKind' | 'lastAt'>;
 
 export function createDemoApi(): Api {
   let me: Me | null = null;
@@ -60,8 +60,8 @@ export function createDemoApi(): Api {
     chats.push(chat);
     return chat.id;
   };
-  const push = (chatId: string, sender: string, body: string) => {
-    const m = { id: newId(), chatId, sender, body, createdAt: new Date().toISOString() };
+  const push = (chatId: string, sender: string, part: Partial<Message>) => {
+    const m: Message = { id: newId(), chatId, sender, kind: 'text', body: '', file: null, seconds: null, lat: null, lng: null, createdAt: new Date().toISOString(), ...part };
     messages.push(m);
     messageListeners.get(chatId)?.forEach((cb) => cb(m));
     return m;
@@ -142,6 +142,10 @@ export function createDemoApi(): Api {
     async myAsks() {
       return asks.filter((a) => a.userId === ME).map((a) => ({ ...find(items, a.itemId), id: a.id, itemId: a.itemId, status: a.status }));
     },
+    async chatWith(askId) {
+      const ask = find(asks, askId);
+      return openChat(find(items, ask.itemId).title, ask.userId, ask.itemId);
+    },
     async choose(askId) {
       const ask = find(asks, askId);
       const item = find(items, ask.itemId);
@@ -179,7 +183,7 @@ export function createDemoApi(): Api {
         .filter((c) => !blockedIds.has(c.otherId))
         .map((c) => {
           const last = messages.filter((m) => m.chatId === c.id).at(-1);
-          return { ...c, otherName: nameOf(c.otherId), lastBody: last?.body ?? null, lastAt: last?.createdAt ?? new Date().toISOString() };
+          return { ...c, otherName: nameOf(c.otherId), lastBody: last?.body ?? null, lastKind: last?.kind ?? null, lastAt: last?.createdAt ?? new Date().toISOString() };
         })
         .reverse();
     },
@@ -187,9 +191,18 @@ export function createDemoApi(): Api {
       return messages.filter((m) => m.chatId === chatId);
     },
     async send(chatId, body) {
-      const sent = push(chatId, ME, body);
-      setTimeout(() => push(chatId, find(chats, chatId).otherId, 'This is a sample reply. Shall we meet near the main market tomorrow?'), 1200);
+      const sent = push(chatId, ME, { body });
+      setTimeout(() => push(chatId, find(chats, chatId).otherId, { body: 'This is a sample reply. Shall we meet near the main market tomorrow?' }), 1200);
       return sent;
+    },
+    async sendFile(chatId, { kind, uri, seconds }) {
+      return push(chatId, ME, { kind, file: uri, seconds: seconds ?? null });
+    },
+    async sendLocation(chatId, at) {
+      return push(chatId, ME, { kind: 'location', ...at });
+    },
+    async fileUrl(file) {
+      return file;
     },
     async markRead(chatId) {
       find(chats, chatId).unread = false;

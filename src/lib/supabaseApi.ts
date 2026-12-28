@@ -5,6 +5,8 @@ import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { desktop } from './desktop';
+import { hideLocation } from './hide-location';
+import { CHAT_TYPES, MAX_FILE_BYTES } from './media';
 import type { Api, Ask, Category, Contact, Me, Message } from './types';
 
 type Row = Record<string, any>;
@@ -47,7 +49,8 @@ export function createSupabaseApi(url: string, key: string): Api {
 
   const photoUrls = (paths: string[]) => paths.map((p) => db.storage.from('photos').getPublicUrl(p).data.publicUrl);
   const toAsk = (r: Row): Ask => ({ id: r.id, userId: r.user_id, userName: r.profiles?.name ?? '', note: r.note, status: r.status });
-  const toMessage = (r: Row): Message => ({ id: r.id, chatId: r.chat_id, sender: r.sender, body: r.body, createdAt: r.created_at });
+  const toMessage = (r: Row): Message => ({ id: r.id, chatId: r.chat_id, sender: r.sender, kind: r.kind, body: r.body, file: r.file, seconds: r.seconds, lat: r.lat, lng: r.lng, createdAt: r.created_at });
+  const fileUrls = new Map<string, { url: string; until: number }>();
   async function removePhotos(paths: string[]) {
     if (paths.length) await run(db.storage.from('photos').remove(paths));
   }
@@ -149,6 +152,11 @@ export function createSupabaseApi(url: string, key: string): Api {
         if (!files.length) break;
         await removePhotos(files.map((f) => `${id}/${f.name}`));
       }
+      for (;;) {
+        const files = await run<string[]>(db.rpc('my_chat_files'));
+        if (!files.length) break;
+        await run(db.storage.from('chat').remove(files));
+      }
       await run(db.rpc('delete_account'));
       await db.auth.signOut({ scope: 'local' });
     },
@@ -206,6 +214,7 @@ export function createSupabaseApi(url: string, key: string): Api {
       const found = await rows(db.from('requests').select('*, items(title, category, photos)').eq('user_id', await uid()).order('created_at', { ascending: false }));
       return found.filter((r) => r.items).map((r) => ({ id: r.id, itemId: r.item_id, title: r.items.title, category: r.items.category as Category, photos: photoUrls(r.items.photos), status: r.status }));
     },
+    chatWith: (askId) => run<string>(db.rpc('chat_with_asker', { req: askId })),
     choose: (askId) => run<string>(db.rpc('choose_request', { req: askId })),
     reopen: (itemId) => run(db.rpc('reopen_item', { item: itemId })),
     markGiven: (itemId) => run(db.rpc('mark_given', { item: itemId })),
@@ -223,7 +232,7 @@ export function createSupabaseApi(url: string, key: string): Api {
     offer: (needId) => run<string>(db.rpc('offer_need', { need: needId })),
 
     async chats() {
-      return (await rows(db.rpc('my_chats'))).map((r) => ({ id: r.id, itemId: r.item_id, title: r.title, otherId: r.other, otherName: r.other_name, lastBody: r.last_body, lastAt: r.last_at, unread: r.unread }));
+      return (await rows(db.rpc('my_chats'))).map((r) => ({ id: r.id, itemId: r.item_id, title: r.title, otherId: r.other, otherName: r.other_name, lastBody: r.last_body, lastKind: r.last_kind, lastAt: r.last_at, unread: r.unread }));
     },
     async messages(chatId) {
       const latest = await rows(db.from('messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: false }).limit(200));
@@ -231,6 +240,31 @@ export function createSupabaseApi(url: string, key: string): Api {
     },
     async send(chatId, body) {
       return toMessage(await run<Row>(db.from('messages').insert({ chat_id: chatId, body }).select().single()));
+    },
+    async sendFile(chatId, { kind, uri, type, seconds }) {
+      const ending = CHAT_TYPES[type];
+      if (!ending) throw new Error('file_type');
+      const body = await (await fetch(uri)).arrayBuffer();
+      if (body.byteLength > MAX_FILE_BYTES) throw new Error('too_big');
+      if (kind === 'video') hideLocation(new Uint8Array(body));
+      const file = `${chatId}/${await uid()}/${Crypto.randomUUID()}.${ending}`;
+      await run(db.storage.from('chat').upload(file, body, { contentType: type }));
+      try {
+        return toMessage(await run<Row>(db.from('messages').insert({ chat_id: chatId, kind, file, seconds }).select().single()));
+      } catch (e) {
+        await db.storage.from('chat').remove([file]).catch(() => {}); // the message failed, so do not leave its file behind
+        throw e;
+      }
+    },
+    async sendLocation(chatId, { lat, lng }) {
+      return toMessage(await run<Row>(db.from('messages').insert({ chat_id: chatId, kind: 'location', lat, lng }).select().single()));
+    },
+    async fileUrl(file) {
+      const saved = fileUrls.get(file);
+      if (saved && saved.until > Date.now()) return saved.url;
+      const { signedUrl } = await run<{ signedUrl: string }>(db.storage.from('chat').createSignedUrl(file, 3600));
+      fileUrls.set(file, { url: signedUrl, until: Date.now() + 50 * 60_000 });
+      return signedUrl;
     },
     markRead: (chatId) => run(db.rpc('mark_read', { chat: chatId })),
     onMessage(chatId, cb) {

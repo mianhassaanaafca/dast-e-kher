@@ -23,7 +23,7 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -38,7 +38,7 @@
       "expo-apple-authentication",
       ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#A3154A" }],
       ["expo-location", {
-        "locationWhenInUsePermission": "Dast-e-kher uses your location to show free items near you. Only a rough area is ever shown to others.",
+        "locationWhenInUsePermission": "Dast-e-kher uses your location to show free items near you. Others see only a rough area, unless you send your location in a chat.",
         "locationAlwaysAndWhenInUsePermission": false,
         "locationAlwaysPermission": false,
         "locationFullAccuracyPermission": false,
@@ -46,10 +46,15 @@
         "isIosReducedAccuracyByDefault": true
       }],
       ["expo-image-picker", {
-        "photosPermission": "Choose photos of the item you want to give away.",
-        "cameraPermission": "Take photos of the item you want to give away.",
-        "microphonePermission": false
-      }]
+        "photosPermission": "Choose photos of the item you want to give away, or photos and videos to send in a chat.",
+        "cameraPermission": "Take photos of the item you want to give away, or to send in a chat.",
+        "microphonePermission": "Record voice messages in a chat."
+      }],
+      ["expo-audio", {
+        "microphonePermission": "Record voice messages in a chat.",
+        "enableBackgroundPlayback": false
+      }],
+      ["expo-video", { "supportsBackgroundPlayback": false, "supportsPictureInPicture": false }]
     ]
   }
 }

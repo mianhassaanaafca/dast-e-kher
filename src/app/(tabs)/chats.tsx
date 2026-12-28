@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Button, C, Empty, Loading, T, styles } from '../../components/ui';
 import { useApp, useLoad } from '../../lib/app';
 
+const LAST = { photo: 'photo', video: 'video', voice: 'voice', location: 'place' } as const;
+
 export default function Chats() {
   const { api, t, me } = useApp();
   const inset = useSafeAreaInsets();
@@ -26,7 +28,7 @@ export default function Chats() {
             <View style={{ flex: 1 }}>
               <T bold lines={1}>{c.otherName}</T>
               <T size="small" color={C.primary} lines={1}>{c.title}</T>
-              <T color={c.unread ? C.ink : C.muted} bold={c.unread} lines={1}>{c.lastBody ?? t('newChat')}</T>
+              <T color={c.unread ? C.ink : C.muted} bold={c.unread} lines={1}>{!c.lastKind ? t('newChat') : c.lastKind === 'text' ? c.lastBody : t(LAST[c.lastKind])}</T>
             </View>
             {c.unread && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.primary }} />}
           </Pressable>

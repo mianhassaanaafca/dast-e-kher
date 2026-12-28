@@ -1,5 +1,5 @@
 // The Windows and Mac app: a locked-down window around the same screens the phones use.
-const { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell, systemPreferences } = require('electron');
 const { existsSync, statSync } = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -59,8 +59,14 @@ else {
       const inside = wanted.startsWith(WEB + path.sep) && existsSync(wanted) && statSync(wanted).isFile();
       return net.fetch(pathToFileURL(inside ? wanted : path.join(WEB, 'index.html')).toString());
     });
-    session.defaultSession.setPermissionRequestHandler((contents, permission, allow, details) =>
-      allow(permission === 'geolocation' && (details?.requestingUrl || contents.getURL()).startsWith(ORIGIN)));
+    // Our own screens may use the location, the microphone (voice messages, never the camera) and full-screen video.
+    session.defaultSession.setPermissionRequestHandler(async (contents, permission, allow, details) => {
+      if (!(details?.requestingUrl || contents.getURL()).startsWith(ORIGIN)) return allow(false);
+      if (permission !== 'media') return allow(['geolocation', 'fullscreen'].includes(permission));
+      const kinds = details.mediaTypes ?? [];
+      if (!kinds.length || kinds.some((kind) => kind !== 'audio')) return allow(false);
+      allow(process.platform !== 'darwin' || (await systemPreferences.askForMediaAccess('microphone')));
+    });
 
     ipcMain.handle('sign-in', (_event, url) => {
       if (typeof url !== 'string' || !url.startsWith('https://')) return null;

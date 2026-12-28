@@ -32,16 +32,31 @@ function within<R>(ms: number, work: Promise<R>): Promise<R> {
   });
 }
 
-/** Asks for permission, then returns a rough position. The exact one never leaves this function. */
-export async function findMe(): Promise<Place> {
+async function locate(accuracy: Location.Accuracy) {
   // On a computer this call can wait for ever when the system has no location service. On a phone it
   // waits for the person to answer the question, so there it gets no time limit.
   const asking = Location.requestForegroundPermissionsAsync();
   const permission = await (Platform.OS === 'web' ? within(20_000, asking) : asking);
   if (!permission.granted) throw new Error('location_denied');
-  const position = await within(15_000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
-  const lat = round(position.coords.latitude);
-  const lng = round(position.coords.longitude);
+  const position = await within(15_000, Location.getCurrentPositionAsync({ accuracy }));
+  return position.coords;
+}
+
+/** The exact position, for sending in a chat. Call it only after the person has agreed. */
+export async function exactPosition(): Promise<{ lat: number; lng: number }> {
+  try {
+    const { latitude, longitude } = await locate(Location.Accuracy.High);
+    return { lat: latitude, lng: longitude };
+  } catch {
+    throw new Error('position');
+  }
+}
+
+/** Asks for permission, then returns a rough position. The exact one never leaves this function. */
+export async function findMe(): Promise<Place> {
+  const coords = await locate(Location.Accuracy.Balanced);
+  const lat = round(coords.latitude);
+  const lng = round(coords.longitude);
   return { lat, lng, area: await nameArea(lat, lng) };
 }
 

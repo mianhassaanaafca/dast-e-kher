@@ -1,21 +1,13 @@
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Button, CategoryPicker, Chip, Field, IconButton, Photo, Screen, T, C, styles } from '../components/ui';
 import { useApp } from '../lib/app';
+import { cleanPhoto } from '../lib/media';
 import { CONDITIONS, type Category, type Condition } from '../lib/types';
 
 const MAX_PHOTOS = 4;
-
-/** Shrinks the photo and saves it fresh, which also removes the hidden GPS position phones put in photos. */
-async function clean(photo: ImagePicker.ImagePickerAsset): Promise<string> {
-  const work = ImageManipulator.manipulate(photo.uri);
-  if (Math.max(photo.width, photo.height) > 1280) work.resize(photo.width >= photo.height ? { width: 1280 } : { height: 1280 });
-  const image = await work.renderAsync();
-  return (await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.75 })).uri;
-}
 
 export default function Give() {
   const { api, t, place, attempt, notify } = useApp();
@@ -32,7 +24,7 @@ export default function Give() {
       ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'] })
       : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, selectionLimit: MAX_PHOTOS - photos.length });
     if (result.canceled) return;
-    const added = await Promise.all(result.assets.map(clean));
+    const added = await Promise.all(result.assets.map(cleanPhoto));
     setPhotos((now) => [...now, ...added].slice(0, MAX_PHOTOS));
   });
 

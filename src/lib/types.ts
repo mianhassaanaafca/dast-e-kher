@@ -45,8 +45,17 @@ export type Need = {
 export type Ask = { id: string; userId: string; userName: string; note: string; status: 'pending' | 'chosen' | 'declined' };
 export type MyAsk = { id: string; itemId: string; title: string; category: Category; photos: string[]; status: Ask['status'] };
 
-export type Chat = { id: string; itemId: string | null; title: string; otherId: string; otherName: string; lastBody: string | null; lastAt: string; unread: boolean };
-export type Message = { id: string; chatId: string; sender: string; body: string; createdAt: string };
+export type Chat = { id: string; itemId: string | null; title: string; otherId: string; otherName: string; lastBody: string | null; lastKind: MessageKind | null; lastAt: string; unread: boolean };
+export type MessageKind = 'text' | 'photo' | 'video' | 'voice' | 'location';
+export type Message = {
+  id: string; chatId: string; sender: string; createdAt: string; kind: MessageKind;
+  body: string; // empty unless kind is text
+  file: string | null; // photo, video, voice: pass to fileUrl()
+  seconds: number | null; // voice
+  lat: number | null; lng: number | null; // location
+};
+/** A file on this device, ready to send. */
+export type ChatFile = { kind: 'photo' | 'video' | 'voice'; uri: string; type: string; seconds?: number };
 
 export type ItemQuery = { place: Place; radiusKm: number; category: Category | null; q: string; byDistance: boolean };
 export type NewItem = Pick<Item, 'title' | 'description' | 'category' | 'condition'> & { photoUris: string[]; place: Place };
@@ -79,7 +88,9 @@ export interface Api {
   ask(itemId: string, note: string): Promise<void>;
   asksFor(itemId: string): Promise<Ask[]>;
   myAsks(): Promise<MyAsk[]>;
-  /** Give the item to this person. Returns the new chat's id. */
+  /** Talk to someone who asked, before deciding. Returns the chat's id. */
+  chatWith(askId: string): Promise<string>;
+  /** Give the item to this person. Returns the chat's id. */
   choose(askId: string): Promise<string>;
   reopen(itemId: string): Promise<void>;
   markGiven(itemId: string): Promise<void>;
@@ -92,6 +103,10 @@ export interface Api {
   chats(): Promise<Chat[]>;
   messages(chatId: string): Promise<Message[]>;
   send(chatId: string, body: string): Promise<Message>;
+  sendFile(chatId: string, file: ChatFile): Promise<Message>;
+  sendLocation(chatId: string, at: { lat: number; lng: number }): Promise<Message>;
+  /** A private address for a chat file that works for about an hour. */
+  fileUrl(file: string): Promise<string>;
   markRead(chatId: string): Promise<void>;
   onMessage(chatId: string, cb: (m: Message) => void): () => void;
 

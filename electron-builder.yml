@@ -34,5 +34,6 @@ mac:
     - target: dmg
       arch: [universal]
   extendInfo:
+    NSMicrophoneUsageDescription: Dast-e-kher uses the microphone to record voice messages in a chat.
     NSLocationUsageDescription: Dast-e-kher uses your location to show free items near you.
     NSLocationWhenInUseUsageDescription: Dast-e-kher uses your location to show free items near you.
