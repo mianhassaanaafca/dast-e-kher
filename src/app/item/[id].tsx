@@ -1,0 +1,127 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Linking, ScrollView, View } from 'react-native';
+import { Avatar, Button, C, Empty, Field, IconButton, Loading, Notice, Photo, Screen, T, Tag, styles } from '../../components/ui';
+import { confirm, useApp, useLoad } from '../../lib/app';
+import type { Ask, Item } from '../../lib/types';
+import { monthYear } from '../(tabs)/account';
+
+export default function ItemScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { api, me, t, lang, needAccount } = useApp();
+  const { data, failed, reload } = useLoad(async () => {
+    const item = await api.item(id);
+    const mine = !!item && item.owner === me?.id;
+    return {
+      item, mine,
+      asks: mine ? await api.asksFor(id) : [],
+      myAsk: item && me && !mine ? await api.myAskFor(id) : null,
+    };
+  }, [id, me?.id]);
+
+  if (!data) return <Screen title=""><Loading failed={failed} retry={reload} /></Screen>;
+  const { item, mine, asks, myAsk } = data;
+  if (!item) return <Screen title=""><Empty icon="gift-outline" title={t('gone')} /></Screen>;
+
+  return (
+    <Screen
+      title={item.title}
+      right={!mine && <IconButton icon="flag-outline" label={t('report')} onPress={() => needAccount() && router.push(`/report?kind=item&id=${id}&user=${item.owner}&name=${encodeURIComponent(item.ownerName)}`)} />}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+        {(item.photos.length ? item.photos : [undefined]).map((uri, i) => (
+          <Photo key={uri ?? i} uri={uri} category={item.category} label={item.title} iconSize={80} style={{ width: 300, height: 300, borderRadius: 14 }} />
+        ))}
+      </ScrollView>
+
+      <View style={{ gap: 8 }}>
+        <T size="title" bold heading>{item.title}</T>
+        <View style={styles.wrap}>
+          <Tag label={t(item.category)} />
+          <Tag label={`${t('condition')}: ${t(item.condition)}`} />
+          {item.status !== 'available' && <Tag tone={item.status === 'given' ? 'ok' : 'warn'} label={t(item.status)} />}
+        </View>
+        <T color={C.muted}>{item.area}</T>
+        {!!item.description && <T>{item.description}</T>}
+      </View>
+
+      {mine ? <Manage item={item} asks={asks} reload={reload} /> : (
+        <>
+          <View style={styles.row}>
+            <Avatar name={item.ownerName} />
+            <View>
+              <T bold>{item.ownerName}</T>
+              <T size="small" color={C.muted}>{t('memberSince', { d: monthYear(item.ownerSince, lang) })}</T>
+            </View>
+          </View>
+          <AskBox item={item} ask={myAsk} reload={reload} />
+        </>
+      )}
+      <Notice icon="shield-checkmark">{t('safety')}</Notice>
+      <Button kind="quiet" icon="map-outline" label={t('meetPlaces')} onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`park or market near ${item.area}`)}`)} />
+    </Screen>
+  );
+}
+
+function AskBox({ item, ask, reload }: { item: Item; ask: Ask | null; reload(): unknown }) {
+  const { api, t, needAccount, attempt, notify } = useApp();
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  if (ask) {
+    const text = ask.status === 'chosen' ? t('chosenYou') : ask.status === 'declined' ? t('notChosen') : t('asked');
+    return (
+      <View style={{ gap: 12 }}>
+        <T bold>{text}</T>
+        {ask.status === 'chosen' && <Button label={t('chats')} icon="chatbubbles" onPress={() => router.navigate('/chats')} />}
+      </View>
+    );
+  }
+  if (item.status !== 'available') return <T bold>{t('gone')}</T>;
+  if (!open) return <Button label={t('askFor')} icon="hand-left" onPress={() => needAccount() && setOpen(true)} />;
+  const send = async () => {
+    if (note.trim().length < 3) return notify(t('needNote'));
+    if (await attempt(() => api.ask(item.id, note.trim()))) await reload();
+  };
+  return (
+    <View style={{ gap: 14 }}>
+      <Field label={t('askWhy')} hint={t('askHint')} value={note} onChangeText={setNote} multiline maxLength={500} autoFocus />
+      <Button label={t('sendAsk')} onPress={send} />
+    </View>
+  );
+}
+
+function Manage({ item, asks, reload }: { item: Item; asks: Ask[]; reload(): unknown }) {
+  const { api, t, attempt } = useApp();
+  const act = async (question: string, yes: string, action: () => Promise<unknown>) => {
+    if (await confirm(question, yes, t('cancel'))) await attempt(action).then(reload);
+  };
+  const choose = (a: Ask) => act(t('chooseSure', { n: a.userName }), t('choose', { n: a.userName }), async () => router.push(`/chat/${await api.choose(a.id)}`));
+  const open = item.status === 'available';
+  return (
+    <View style={{ gap: 14 }}>
+      <T size="lead" bold heading>{t('whoAsked')}</T>
+      {asks.length === 0 && <T color={C.muted}>{t('noAsks')}</T>}
+      {asks.map((a) => (
+        <View key={a.id} style={{ gap: 8, paddingVertical: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+          <View style={styles.row}>
+            <Avatar name={a.userName} size={36} />
+            <T bold style={{ flex: 1 }}>{a.userName}</T>
+            {a.status === 'chosen' && <Tag tone="ok" label={t(item.status === 'given' ? 'given' : 'reserved')} />}
+            <IconButton icon="flag-outline" label={t('report')} color={C.muted} onPress={() => router.push(`/report?kind=user&id=${a.userId}&user=${a.userId}&name=${encodeURIComponent(a.userName)}`)} />
+          </View>
+          <T>{a.note}</T>
+          {open && <Button kind="outline" label={t('choose', { n: a.userName })} onPress={() => choose(a)} style={{ alignSelf: 'flex-start' }} />}
+        </View>
+      ))}
+      {item.status === 'reserved' && (
+        <>
+          <Button icon="checkmark" label={t('markGiven')} onPress={() => act(t('markGivenSure'), t('markGiven'), () => api.markGiven(item.id))} />
+          <Button kind="outline" label={t('reopen')} onPress={() => attempt(() => api.reopen(item.id)).then(reload)} />
+        </>
+      )}
+      <Button kind="danger" icon="trash-outline" label={t('remove')} onPress={() => act(t('deleteItemSure'), t('remove'), async () => {
+        await api.deleteItem(item.id);
+        router.replace('/account');
+      })} />
+    </View>
+  );
+}

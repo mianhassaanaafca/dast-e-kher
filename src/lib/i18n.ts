@@ -1,0 +1,155 @@
+const en = {
+  appName: 'Dast-e-kher',
+  tagline: 'Give what you don’t use to someone nearby who needs it.',
+  home: 'Home', needs: 'Needs', give: 'Give', chats: 'Chats', account: 'Account',
+  search: 'Search free items', everything: 'All', newest: 'Newest', nearest: 'Nearest', within: 'Within {n} km',
+  aboutKm: 'About {n} km away', noItems: 'Nothing here yet', noItemsHint: 'Try a wider distance, or be the first to give something.',
+  demoBanner: 'Sample data. Nothing you do here is saved.',
+  back: 'Back', cancel: 'Cancel', save: 'Save', retry: 'Try again', remove: 'Delete', close: 'Close',
+
+  clothes: 'Clothes', books: 'Books', furniture: 'Furniture', electronics: 'Electronics', kitchen: 'Kitchen', kids: 'Kids',
+  sports: 'Sports', plants: 'Plants', building: 'Building', food: 'Sealed food', pets: 'Pet adoption', other: 'Other',
+  new: 'New', good: 'Good', used: 'Well used', repair: 'Needs repair',
+
+  condition: 'Condition', category: 'Category', giver: 'Given by', memberSince: 'Member since {d}',
+  askFor: 'Ask for this item', askWhy: 'Tell the giver why you need it', askHint: 'A sentence or two is enough.', sendAsk: 'Send request',
+  asked: 'You asked for this. The giver will choose someone.', chosenYou: 'You were chosen. Arrange pickup in Chats.', notChosen: 'The giver chose someone else this time.',
+  reserved: 'Reserved', given: 'Given', available: 'Available', hidden: 'Hidden for review', gone: 'This item is no longer available.',
+  safety: 'Meet in a busy public place, in daylight. Never pay anything: every item here is free.',
+  meetPlaces: 'Find a public place to meet',
+  report: 'Report', block: 'Block this person', blockSure: 'Block {n}? You will not see each other’s posts or messages.', blockedDone: 'Blocked',
+  reportWhy: 'What is wrong?', rSelling: 'Asking for money', rFake: 'Fake or misleading', rOffensive: 'Offensive or sexual', rUnsafe: 'Unsafe or illegal', rHarass: 'Harassment',
+  reported: 'Thank you. We will review this.',
+
+  whoAsked: 'Who asked', noAsks: 'Nobody has asked yet.', choose: 'Give to {n}', chooseSure: 'Give this to {n}? A private chat will open so you can arrange pickup.',
+  markGiven: 'Mark as given', markGivenSure: 'Has the item been handed over?', reopen: 'Choose someone else', deleteItemSure: 'Delete this post? This cannot be undone.',
+  requests: '{n} asked',
+
+  giveTitle: 'Give an item', photos: 'Photos', takePhoto: 'Take photo', fromLibrary: 'Choose photo', photoHint: 'Up to 4. Clear daylight photos work best.',
+  title: 'What is it?', titleHint: 'For example: pedestal fan', description: 'Details', descriptionHint: 'Size, age, anything missing. Leave out your phone number.',
+  area: 'Pickup area', areaHint: 'For example: F-7, Islamabad', areaPrivate: 'Only the area name and a rough distance are shown.', post: 'Post item', posted: 'Your item is posted.',
+  needPhoto: 'Add at least one photo.', needTitle: 'Write a title of at least 3 letters.', needCategory: 'Choose a category.', needArea: 'Write your area.', needNote: 'Write a short note first.',
+
+  needsTitle: 'Needed nearby', needsHint: 'Have one of these at home? Offer it.', askNeed: 'Ask for something', needTitleLabel: 'What do you need?', postNeed: 'Post request', needPosted: 'Your request is posted.',
+  offer: 'I have this', noNeeds: 'No requests nearby', deleteNeedSure: 'Delete this request?',
+
+  noChats: 'No chats yet', noChatsHint: 'A chat opens when a giver chooses you, or when you offer something someone needs.', writeMessage: 'Write a message', send: 'Send', newChat: 'Say salam and agree on a place to meet.', you: 'You',
+
+  signIn: 'Sign in', signInTitle: 'Sign in or create an account', signInHint: 'New here? An account is made for you automatically.', signInNeeded: 'Sign in to continue',
+  withGoogle: 'Continue with Google', withApple: 'Continue with Apple', or: 'or', phone: 'Phone', email: 'Email',
+  phoneLabel: 'Phone number', emailLabel: 'Email address', phoneHint: 'For example: 0300 1234567', emailHint: 'name@example.com', sendCode: 'Send code',
+  codeLabel: 'Enter the code', codeSent: 'We sent a code to {c}.', verify: 'Confirm', changeIt: 'Use a different one', resend: 'Send again',
+  usePassword: 'Use a password', useCode: 'Use a code instead', password: 'Password',
+  agree: 'By continuing you agree to the Terms and Privacy Policy, and that you are 18 or older.',
+  nameTitle: 'What should people call you?', nameHint: 'This is the only detail other people see.', name: 'Name', continue: 'Continue',
+
+  profile: 'Profile', private: 'Private. Only you can see this.', add: 'Add', change: 'Change', notAdded: 'Not added', publicName: 'Other people see only your name. Your phone and email stay private.',
+  myItems: 'Things I’m giving', myAsks: 'Things I asked for', nothingYet: 'Nothing yet', pending: 'Waiting', chosen: 'Chosen for you', declined: 'Not this time',
+  settings: 'Settings', location: 'Location', language: 'Language', blockedPeople: 'Blocked people', noBlocked: 'You have not blocked anyone.', unblock: 'Unblock',
+  privacy: 'Privacy policy', terms: 'Terms of use', help: 'Contact support', signOut: 'Sign out', deleteAccount: 'Delete account',
+  deleteSure: 'Delete your account? Your posts, photos, requests and chats are removed for good.', deleted: 'Your account has been deleted.',
+
+  whereTitle: 'Where are you?', whereHint: 'We use this to show free things near you. Your exact position is never shown or stored on our servers.',
+  useLocation: 'Use my location', orCity: 'Or choose a city', finding: 'Finding you…', yourArea: 'Your area', done: 'Show what’s nearby',
+
+  getApp: 'Get the app', openNow: 'Open it now', onIphone: 'iPhone', onAndroid: 'Android', onWindows: 'Windows', onMac: 'Mac',
+  iphoneSteps: 'Open this page in Safari. Tap Share, then Add to Home Screen. Dast-e-kher then opens like any other app.',
+  androidSteps: 'Open this page in Chrome. Tap the menu with three dots, then Install app or Add to Home screen.',
+  apkSteps: 'Download the app and open the file. Your phone may ask you to allow installing from this source. Or open this page in Chrome, tap the menu, then Add to Home screen.',
+  windowsSteps: 'Download and open the installer. Windows may show a warning because the app is new.',
+  macSteps: 'Download and open the file, then drag Dast-e-kher into Applications. The first time, your Mac will block it: open System Settings, Privacy & Security, and choose Open Anyway.',
+  downloadAndroid: 'Download for Android', downloadWindows: 'Download for Windows', downloadMac: 'Download for Mac', shareWhatsapp: 'Share on WhatsApp',
+  shareText: 'Dast-e-kher: give what you don’t use to someone nearby who needs it. It is free.',
+
+  e_generic: 'Something went wrong. Check your connection and try again.', e_bad_code: 'That code is wrong or has expired.', e_bad_password: 'That email and password do not match.',
+  e_contact: 'Enter a valid one.', e_banned_words: 'That contains a word we do not allow.', e_contact_details: 'Please leave out phone numbers and emails. Use chat instead.',
+  e_too_many_posts: 'You have posted a lot today. Try again tomorrow.', e_not_available: 'Someone has already been chosen.', e_not_allowed: 'That is not possible any more.',
+  e_location: 'We could not get your location. Choose a city instead.', e_location_denied: 'Location is turned off for this app. Choose a city, or allow location in Settings.',
+  e_camera: 'Allow the camera in Settings to take a photo.', e_rate: 'Too many tries. Wait a minute and try again.',
+};
+
+export type Key = keyof typeof en;
+export type Lang = 'en' | 'ur';
+
+const ur: Record<Key, string> = {
+  appName: 'دستِ خیر',
+  tagline: 'جو چیز آپ کے کام کی نہیں، وہ قریب کے کسی ضرورت مند کو دیں۔',
+  home: 'ہوم', needs: 'ضروریات', give: 'دیں', chats: 'چیٹ', account: 'اکاؤنٹ',
+  search: 'مفت چیزیں تلاش کریں', everything: 'سب', newest: 'نئی', nearest: 'قریب ترین', within: '{n} کلومیٹر تک',
+  aboutKm: 'تقریباً {n} کلومیٹر دور', noItems: 'ابھی یہاں کچھ نہیں', noItemsHint: 'فاصلہ بڑھائیں، یا سب سے پہلے آپ کچھ دیں۔',
+  demoBanner: 'یہ نمونے کا ڈیٹا ہے۔ یہاں کچھ محفوظ نہیں ہوتا۔',
+  back: 'واپس', cancel: 'منسوخ', save: 'محفوظ کریں', retry: 'دوبارہ کوشش کریں', remove: 'حذف کریں', close: 'بند کریں',
+
+  clothes: 'کپڑے', books: 'کتابیں', furniture: 'فرنیچر', electronics: 'الیکٹرانکس', kitchen: 'باورچی خانہ', kids: 'بچے',
+  sports: 'کھیل', plants: 'پودے', building: 'تعمیراتی', food: 'بند خوراک', pets: 'پالتو جانور', other: 'دیگر',
+  new: 'نئی', good: 'اچھی', used: 'استعمال شدہ', repair: 'مرمت طلب',
+
+  condition: 'حالت', category: 'قسم', giver: 'دینے والے', memberSince: '{d} سے رکن',
+  askFor: 'یہ چیز مانگیں', askWhy: 'بتائیں کہ آپ کو اس کی ضرورت کیوں ہے', askHint: 'ایک دو جملے کافی ہیں۔', sendAsk: 'درخواست بھیجیں',
+  asked: 'آپ نے یہ چیز مانگی ہے۔ دینے والا کسی کو چنے گا۔', chosenYou: 'آپ کو چنا گیا ہے۔ چیٹ میں ملنے کا وقت طے کریں۔', notChosen: 'اس بار کسی اور کو چنا گیا۔',
+  reserved: 'مختص', given: 'دے دی گئی', available: 'دستیاب', hidden: 'جائزے کے لیے چھپی ہوئی', gone: 'یہ چیز اب دستیاب نہیں۔',
+  safety: 'دن کے وقت کسی مصروف عوامی جگہ پر ملیں۔ کبھی پیسے نہ دیں: یہاں ہر چیز مفت ہے۔',
+  meetPlaces: 'ملنے کے لیے عوامی جگہ تلاش کریں',
+  report: 'شکایت کریں', block: 'اس شخص کو بلاک کریں', blockSure: '{n} کو بلاک کریں؟ آپ دونوں ایک دوسرے کی پوسٹ اور پیغام نہیں دیکھ سکیں گے۔', blockedDone: 'بلاک کر دیا گیا',
+  reportWhy: 'مسئلہ کیا ہے؟', rSelling: 'پیسے مانگ رہے ہیں', rFake: 'جعلی یا گمراہ کن', rOffensive: 'نازیبا یا فحش', rUnsafe: 'خطرناک یا غیر قانونی', rHarass: 'ہراساں کرنا',
+  reported: 'شکریہ۔ ہم اس کا جائزہ لیں گے۔',
+
+  whoAsked: 'کس نے مانگا', noAsks: 'ابھی کسی نے نہیں مانگا۔', choose: '{n} کو دیں', chooseSure: 'یہ چیز {n} کو دیں؟ ملنے کا وقت طے کرنے کے لیے نجی چیٹ کھلے گی۔',
+  markGiven: 'دے دی گئی', markGivenSure: 'کیا چیز حوالے کر دی گئی ہے؟', reopen: 'کسی اور کو چنیں', deleteItemSure: 'یہ پوسٹ حذف کریں؟ یہ واپس نہیں آئے گی۔',
+  requests: '{n} درخواستیں',
+
+  giveTitle: 'کوئی چیز دیں', photos: 'تصاویر', takePhoto: 'تصویر لیں', fromLibrary: 'تصویر چنیں', photoHint: '4 تک۔ دن کی روشنی میں صاف تصویر بہتر ہے۔',
+  title: 'یہ کیا ہے؟', titleHint: 'مثلاً: پیڈسٹل پنکھا', description: 'تفصیل', descriptionHint: 'سائز، کتنی پرانی، کوئی کمی۔ فون نمبر نہ لکھیں۔',
+  area: 'لینے کا علاقہ', areaHint: 'مثلاً: F-7، اسلام آباد', areaPrivate: 'صرف علاقے کا نام اور اندازاً فاصلہ دکھایا جاتا ہے۔', post: 'پوسٹ کریں', posted: 'آپ کی چیز پوسٹ ہو گئی۔',
+  needPhoto: 'کم از کم ایک تصویر لگائیں۔', needTitle: 'کم از کم 3 حروف کا عنوان لکھیں۔', needCategory: 'قسم چنیں۔', needArea: 'اپنا علاقہ لکھیں۔', needNote: 'پہلے مختصر نوٹ لکھیں۔',
+
+  needsTitle: 'قریب میں ضرورت ہے', needsHint: 'ان میں سے کچھ گھر پر ہے؟ پیشکش کریں۔', askNeed: 'کچھ مانگیں', needTitleLabel: 'آپ کو کیا چاہیے؟', postNeed: 'درخواست پوسٹ کریں', needPosted: 'آپ کی درخواست پوسٹ ہو گئی۔',
+  offer: 'میرے پاس ہے', noNeeds: 'قریب میں کوئی درخواست نہیں', deleteNeedSure: 'یہ درخواست حذف کریں؟',
+
+  noChats: 'ابھی کوئی چیٹ نہیں', noChatsHint: 'چیٹ تب کھلتی ہے جب دینے والا آپ کو چنے، یا آپ کسی کی ضرورت پوری کرنے کی پیشکش کریں۔', writeMessage: 'پیغام لکھیں', send: 'بھیجیں', newChat: 'سلام کریں اور ملنے کی جگہ طے کریں۔', you: 'آپ',
+
+  signIn: 'سائن اِن', signInTitle: 'سائن اِن کریں یا اکاؤنٹ بنائیں', signInHint: 'پہلی بار آئے ہیں؟ آپ کا اکاؤنٹ خود بن جائے گا۔', signInNeeded: 'جاری رکھنے کے لیے سائن اِن کریں',
+  withGoogle: 'Google سے جاری رکھیں', withApple: 'Apple سے جاری رکھیں', or: 'یا', phone: 'فون', email: 'ای میل',
+  phoneLabel: 'فون نمبر', emailLabel: 'ای میل ایڈریس', phoneHint: 'مثلاً: 0300 1234567', emailHint: 'name@example.com', sendCode: 'کوڈ بھیجیں',
+  codeLabel: 'کوڈ درج کریں', codeSent: 'ہم نے {c} پر کوڈ بھیجا ہے۔', verify: 'تصدیق کریں', changeIt: 'دوسرا استعمال کریں', resend: 'دوبارہ بھیجیں',
+  usePassword: 'پاس ورڈ استعمال کریں', useCode: 'کوڈ استعمال کریں', password: 'پاس ورڈ',
+  agree: 'جاری رکھ کر آپ شرائط اور رازداری کی پالیسی سے اتفاق کرتے ہیں، اور یہ کہ آپ کی عمر 18 سال یا زیادہ ہے۔',
+  nameTitle: 'لوگ آپ کو کس نام سے پکاریں؟', nameHint: 'دوسرے لوگ صرف یہی نام دیکھتے ہیں۔', name: 'نام', continue: 'جاری رکھیں',
+
+  profile: 'پروفائل', private: 'نجی۔ صرف آپ دیکھ سکتے ہیں۔', add: 'شامل کریں', change: 'تبدیل کریں', notAdded: 'شامل نہیں', publicName: 'دوسرے لوگ صرف آپ کا نام دیکھتے ہیں۔ آپ کا فون اور ای میل نجی رہتے ہیں۔',
+  myItems: 'میری دی ہوئی چیزیں', myAsks: 'میری مانگی ہوئی چیزیں', nothingYet: 'ابھی کچھ نہیں', pending: 'انتظار', chosen: 'آپ کے لیے چنی گئی', declined: 'اس بار نہیں',
+  settings: 'ترتیبات', location: 'مقام', language: 'زبان', blockedPeople: 'بلاک کیے گئے لوگ', noBlocked: 'آپ نے کسی کو بلاک نہیں کیا۔', unblock: 'بلاک ختم کریں',
+  privacy: 'رازداری کی پالیسی', terms: 'استعمال کی شرائط', help: 'مدد کے لیے رابطہ', signOut: 'سائن آؤٹ', deleteAccount: 'اکاؤنٹ حذف کریں',
+  deleteSure: 'اکاؤنٹ حذف کریں؟ آپ کی پوسٹس، تصاویر، درخواستیں اور چیٹ ہمیشہ کے لیے ختم ہو جائیں گی۔', deleted: 'آپ کا اکاؤنٹ حذف کر دیا گیا۔',
+
+  whereTitle: 'آپ کہاں ہیں؟', whereHint: 'اس سے ہم آپ کے قریب کی مفت چیزیں دکھاتے ہیں۔ آپ کا درست مقام نہ دکھایا جاتا ہے، نہ ہمارے سرور پر محفوظ ہوتا ہے۔',
+  useLocation: 'میرا مقام استعمال کریں', orCity: 'یا شہر چنیں', finding: 'مقام تلاش ہو رہا ہے…', yourArea: 'آپ کا علاقہ', done: 'قریب کی چیزیں دکھائیں',
+
+  getApp: 'ایپ حاصل کریں', openNow: 'ابھی کھولیں', onIphone: 'آئی فون', onAndroid: 'اینڈرائیڈ', onWindows: 'ونڈوز', onMac: 'میک',
+  iphoneSteps: 'یہ صفحہ Safari میں کھولیں۔ Share دبائیں، پھر Add to Home Screen۔ اس کے بعد دستِ خیر عام ایپ کی طرح کھلے گی۔',
+  androidSteps: 'یہ صفحہ Chrome میں کھولیں۔ تین نقطوں والا مینو دبائیں، پھر Install app یا Add to Home screen۔',
+  apkSteps: 'ایپ ڈاؤن لوڈ کر کے فائل کھولیں۔ فون اس ذریعے سے انسٹال کرنے کی اجازت مانگ سکتا ہے۔ یا یہ صفحہ Chrome میں کھولیں، مینو دبائیں، پھر Add to Home screen۔',
+  windowsSteps: 'انسٹالر ڈاؤن لوڈ کر کے کھولیں۔ ایپ نئی ہونے کی وجہ سے ونڈوز خبردار کر سکتا ہے۔',
+  macSteps: 'فائل ڈاؤن لوڈ کر کے کھولیں، پھر Dast-e-kher کو Applications میں لے جائیں۔ پہلی بار میک اسے روکے گا: System Settings میں Privacy & Security کھولیں اور Open Anyway دبائیں۔',
+  downloadAndroid: 'اینڈرائیڈ کے لیے ڈاؤن لوڈ', downloadWindows: 'ونڈوز کے لیے ڈاؤن لوڈ', downloadMac: 'میک کے لیے ڈاؤن لوڈ', shareWhatsapp: 'واٹس ایپ پر شیئر کریں',
+  shareText: 'دستِ خیر: جو چیز آپ کے کام کی نہیں، وہ قریب کے کسی ضرورت مند کو دیں۔ یہ مفت ہے۔',
+
+  e_generic: 'کچھ غلط ہو گیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', e_bad_code: 'کوڈ غلط ہے یا اس کی مدت ختم ہو گئی۔', e_bad_password: 'ای میل اور پاس ورڈ آپس میں نہیں ملتے۔',
+  e_contact: 'درست معلومات درج کریں۔', e_banned_words: 'اس میں ایسا لفظ ہے جس کی اجازت نہیں۔', e_contact_details: 'فون نمبر اور ای میل نہ لکھیں۔ چیٹ استعمال کریں۔',
+  e_too_many_posts: 'آج آپ بہت پوسٹ کر چکے ہیں۔ کل کوشش کریں۔', e_not_available: 'کسی کو پہلے ہی چن لیا گیا ہے۔', e_not_allowed: 'یہ اب ممکن نہیں۔',
+  e_location: 'آپ کا مقام نہیں مل سکا۔ شہر چن لیں۔', e_location_denied: 'اس ایپ کے لیے مقام بند ہے۔ شہر چنیں، یا سیٹنگز میں اجازت دیں۔',
+  e_camera: 'تصویر لینے کے لیے سیٹنگز میں کیمرے کی اجازت دیں۔', e_rate: 'بہت زیادہ کوششیں۔ ایک منٹ بعد دوبارہ کریں۔',
+};
+
+export function translate(lang: Lang, key: Key, vars: Record<string, string | number> = {}): string {
+  return (lang === 'ur' ? ur : en)[key].replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
+}
+
+/** The message to show for an error thrown by the Api. */
+export function errorKey(error: unknown): Key {
+  const text = error instanceof Error ? error.message : String(error);
+  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'not_available', 'not_allowed', 'location_denied', 'location', 'camera'] as const;
+  const match = known.find((k) => text === k || (k.includes('_') && text.includes(k)));
+  if (match) return `e_${match}`;
+  return /rate limit|too_many|security purposes/i.test(text) ? 'e_rate' : 'e_generic';
+}

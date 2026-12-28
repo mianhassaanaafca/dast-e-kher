@@ -1,0 +1,256 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient, type User } from '@supabase/supabase-js';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
+import { desktop } from './desktop';
+import type { Api, Ask, Category, Contact, Me, Message } from './types';
+
+type Row = Record<string, any>;
+type Reply = PromiseLike<{ data: any; error: { message: string } | null }>;
+
+/** Google and Apple send people back to this address in the phone and desktop apps. */
+const APP_REDIRECT = 'dastekher://auth';
+
+export function createSupabaseApi(url: string, key: string): Api {
+  const inBrowserTab = Platform.OS === 'web' && !desktop;
+  const db = createClient(url, key, {
+    // On the web build AsyncStorage is backed by localStorage.
+    auth: { storage: AsyncStorage, persistSession: true, autoRefreshToken: true, flowType: 'pkce', detectSessionInUrl: inBrowserTab },
+  });
+  const listeners = new Set<(me: Me | null) => void>();
+
+  async function run<T = any>(query: Reply): Promise<T> {
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return data as T;
+  }
+  const rows = (query: Reply) => run<Row[]>(query);
+
+  async function uid(): Promise<string> {
+    const { data } = await db.auth.getSession();
+    if (!data.session) throw new Error('not_signed_in');
+    return data.session.user.id;
+  }
+  async function loadMe(user: User): Promise<Me> {
+    const { data } = await db.from('profiles').select('name').eq('id', user.id).maybeSingle();
+    const phone = user.phone ? `+${user.phone.replace(/^\+/, '')}` : null;
+    return { id: user.id, name: data?.name ?? '', email: user.email || null, phone, since: user.created_at };
+  }
+  async function refreshMe() {
+    const { data } = await db.auth.getUser();
+    if (!data.user) return;
+    const me = await loadMe(data.user);
+    listeners.forEach((cb) => cb(me));
+  }
+
+  const photoUrls = (paths: string[]) => paths.map((p) => db.storage.from('photos').getPublicUrl(p).data.publicUrl);
+  const toAsk = (r: Row): Ask => ({ id: r.id, userId: r.user_id, userName: r.profiles?.name ?? '', note: r.note, status: r.status });
+  const toMessage = (r: Row): Message => ({ id: r.id, chatId: r.chat_id, sender: r.sender, body: r.body, createdAt: r.created_at });
+  async function removePhotos(paths: string[]) {
+    if (paths.length) await run(db.storage.from('photos').remove(paths));
+  }
+
+  async function appleOnIphone(): Promise<boolean> {
+    const nonce = Crypto.randomUUID();
+    let credential: AppleAuthentication.AppleAuthenticationCredential;
+    try {
+      credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+        nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce),
+      });
+    } catch (e: any) {
+      if (e?.code === 'ERR_REQUEST_CANCELED') return false;
+      throw e;
+    }
+    if (!credential.identityToken) throw new Error('sign_in_failed');
+    await run(db.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken, nonce }));
+    // Apple shares the name only the first time, so keep it now.
+    const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ').slice(0, 40);
+    if (name) {
+      await db.from('profiles').update({ name }).eq('id', await uid()).eq('name', '');
+      await refreshMe();
+    }
+    return true;
+  }
+
+  return {
+    demo: false,
+
+    onAuth(cb) {
+      listeners.add(cb);
+      const { data } = db.auth.onAuthStateChange((event, session) => {
+        if (event === 'TOKEN_REFRESHED') return;
+        // Supabase holds a lock during this callback, so query after it returns.
+        setTimeout(async () => cb(session ? await loadMe(session.user) : null), 0);
+      });
+      return () => {
+        listeners.delete(cb);
+        data.subscription.unsubscribe();
+      };
+    },
+
+    async signInWith(provider) {
+      if (provider === 'apple' && Platform.OS === 'ios') return appleOnIphone();
+      if (inBrowserTab) {
+        await run(db.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } }));
+        return true; // the page is now leaving for Google or Apple
+      }
+      const { url: page } = await run<{ url: string }>(
+        db.auth.signInWithOAuth({ provider, options: { redirectTo: APP_REDIRECT, skipBrowserRedirect: true } }),
+      );
+      let back: string | null;
+      if (desktop) back = await desktop.signIn(page);
+      else {
+        const result = await WebBrowser.openAuthSessionAsync(page, APP_REDIRECT);
+        back = result.type === 'success' ? result.url : null;
+      }
+      if (!back) return false;
+      const code = /[?&]code=([^&#]+)/.exec(back)?.[1];
+      if (!code) throw new Error('sign_in_failed');
+      await run(db.auth.exchangeCodeForSession(decodeURIComponent(code)));
+      return true;
+    },
+    async sendCode(to: Contact) {
+      await run(db.auth.signInWithOtp(to.kind === 'email' ? { email: to.value } : { phone: to.value }));
+    },
+    async verifyCode(to, token) {
+      const { error } = await db.auth.verifyOtp(
+        to.kind === 'email' ? { email: to.value, token, type: 'email' } : { phone: to.value, token, type: 'sms' },
+      );
+      if (error) throw new Error('bad_code');
+    },
+    async signInWithPassword(email, password) {
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) throw new Error('bad_password');
+    },
+    async changeContact(to) {
+      await run(db.auth.updateUser(to.kind === 'email' ? { email: to.value } : { phone: to.value }));
+    },
+    async confirmContact(to, token) {
+      const { error } = await db.auth.verifyOtp(
+        to.kind === 'email' ? { email: to.value, token, type: 'email_change' } : { phone: to.value, token, type: 'phone_change' },
+      );
+      if (error) throw new Error('bad_code');
+      await refreshMe();
+    },
+    async setName(name) {
+      await run(db.from('profiles').update({ name }).eq('id', await uid()));
+      await refreshMe();
+    },
+    async signOut() {
+      await db.auth.signOut({ scope: 'local' });
+    },
+    async deleteAccount() {
+      const id = await uid();
+      for (;;) {
+        const files = await rows(db.storage.from('photos').list(id, { limit: 100 }));
+        if (!files.length) break;
+        await removePhotos(files.map((f) => `${id}/${f.name}`));
+      }
+      await run(db.rpc('delete_account'));
+      await db.auth.signOut({ scope: 'local' });
+    },
+
+    async items({ place, radiusKm, category, q, byDistance }) {
+      const found = await rows(db.rpc('nearby_items', {
+        my_lat: place.lat, my_lng: place.lng, radius_km: radiusKm, cat: category, q: q.trim() || null, by_distance: byDistance,
+      }));
+      return found.map((r) => ({ id: r.id, title: r.title, category: r.category, photos: photoUrls(r.photos), area: r.area, createdAt: r.created_at, distanceKm: r.distance_km }));
+    },
+    async item(id) {
+      const r = await run<Row | null>(db.from('items').select('*, profiles(name, created_at)').eq('id', id).maybeSingle());
+      return r && {
+        id: r.id, owner: r.owner, ownerName: r.profiles.name, ownerSince: r.profiles.created_at, title: r.title, description: r.description,
+        category: r.category, condition: r.condition, photos: photoUrls(r.photos), area: r.area, status: r.status, createdAt: r.created_at,
+      };
+    },
+    async addItem({ photoUris, place, ...item }) {
+      const id = await uid();
+      const paths: string[] = [];
+      try {
+        for (const uri of photoUris) {
+          const path = `${id}/${Crypto.randomUUID()}.jpg`;
+          const body = await (await fetch(uri)).arrayBuffer();
+          await run(db.storage.from('photos').upload(path, body, { contentType: 'image/jpeg' }));
+          paths.push(path);
+        }
+        const r = await run<Row>(db.from('items').insert({ ...item, ...place, photos: paths }).select('id').single());
+        return r.id;
+      } catch (e) {
+        await removePhotos(paths).catch(() => {}); // the post failed, so do not leave its photos behind
+        throw e;
+      }
+    },
+    async deleteItem(id) {
+      const deleted = await rows(db.from('items').delete().eq('id', id).select('photos'));
+      await removePhotos(deleted.flatMap((r) => r.photos)).catch(() => {});
+    },
+    async myItems() {
+      const found = await rows(db.from('items').select('*, requests(count)').eq('owner', await uid()).order('created_at', { ascending: false }));
+      return found.map((r) => ({ id: r.id, title: r.title, category: r.category, photos: photoUrls(r.photos), status: r.status, asks: r.requests[0]?.count ?? 0 }));
+    },
+
+    async myAskFor(itemId) {
+      const r = await run<Row | null>(db.from('requests').select('*').eq('item_id', itemId).eq('user_id', await uid()).maybeSingle());
+      return r && toAsk(r);
+    },
+    async ask(itemId, note) {
+      await run(db.from('requests').insert({ item_id: itemId, note }));
+    },
+    async asksFor(itemId) {
+      return (await rows(db.from('requests').select('*, profiles(name)').eq('item_id', itemId).order('created_at'))).map(toAsk);
+    },
+    async myAsks() {
+      const found = await rows(db.from('requests').select('*, items(title, category, photos)').eq('user_id', await uid()).order('created_at', { ascending: false }));
+      return found.filter((r) => r.items).map((r) => ({ id: r.id, itemId: r.item_id, title: r.items.title, category: r.items.category as Category, photos: photoUrls(r.items.photos), status: r.status }));
+    },
+    choose: (askId) => run<string>(db.rpc('choose_request', { req: askId })),
+    reopen: (itemId) => run(db.rpc('reopen_item', { item: itemId })),
+    markGiven: (itemId) => run(db.rpc('mark_given', { item: itemId })),
+
+    async needs({ place, radiusKm, category }) {
+      const found = await rows(db.rpc('nearby_needs', { my_lat: place.lat, my_lng: place.lng, radius_km: radiusKm, cat: category }));
+      return found.map((r) => ({ id: r.id, userId: r.user_id, userName: r.user_name, title: r.title, description: r.description, category: r.category, area: r.area, createdAt: r.created_at, distanceKm: r.distance_km }));
+    },
+    async addNeed({ place, ...need }) {
+      await run(db.from('needs').insert({ ...need, ...place }));
+    },
+    async deleteNeed(id) {
+      await run(db.from('needs').delete().eq('id', id));
+    },
+    offer: (needId) => run<string>(db.rpc('offer_need', { need: needId })),
+
+    async chats() {
+      return (await rows(db.rpc('my_chats'))).map((r) => ({ id: r.id, itemId: r.item_id, title: r.title, otherId: r.other, otherName: r.other_name, lastBody: r.last_body, lastAt: r.last_at, unread: r.unread }));
+    },
+    async messages(chatId) {
+      const latest = await rows(db.from('messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: false }).limit(200));
+      return latest.reverse().map(toMessage);
+    },
+    async send(chatId, body) {
+      return toMessage(await run<Row>(db.from('messages').insert({ chat_id: chatId, body }).select().single()));
+    },
+    markRead: (chatId) => run(db.rpc('mark_read', { chat: chatId })),
+    onMessage(chatId, cb) {
+      const channel = db
+        .channel(`chat-${chatId}-${Crypto.randomUUID()}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${chatId}` }, (p) => cb(toMessage(p.new)))
+        .subscribe();
+      return () => void db.removeChannel(channel);
+    },
+
+    report: (kind, id, reason) => run(db.rpc('report', { kind, target: id, why: reason })),
+    async block(userId) {
+      const { error } = await db.from('blocks').insert({ blocked: userId });
+      if (error && error.code !== '23505') throw new Error(error.message); // 23505: already blocked
+    },
+    async unblock(userId) {
+      await run(db.from('blocks').delete().eq('blocked', userId));
+    },
+    async blocked() {
+      return (await rows(db.from('blocks').select('blocked, profiles!blocks_blocked_fkey(name)'))).map((r) => ({ id: r.blocked, name: r.profiles.name }));
+    },
+  };
+}

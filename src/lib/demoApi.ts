@@ -1,0 +1,214 @@
+// Sample data so the app can be tried before a backend exists. Nothing here is saved or sent.
+// app.config.ts refuses to make a store build that would use this.
+import type { Api, Ask, Chat, Item, Me, Message, Need } from './types';
+
+const ago = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
+const since = ago(24 * 90);
+let next = 1;
+const newId = () => `demo-${next++}`;
+const ME = 'me';
+const people: Record<string, string> = { ayesha: 'Ayesha', bilal: 'Bilal', hina: 'Hina', usman: 'Usman' };
+
+type DemoItem = Item & { km: number };
+type DemoAsk = Ask & { itemId: string };
+type DemoChat = Omit<Chat, 'otherName' | 'lastBody' | 'lastAt'>;
+
+export function createDemoApi(): Api {
+  let me: Me | null = null;
+  const listeners = new Set<(me: Me | null) => void>();
+  const messageListeners = new Map<string, Set<(m: Message) => void>>();
+  const blockedIds = new Set<string>();
+
+  const sample = (id: string, owner: string, title: string, category: Item['category'], condition: Item['condition'], area: string, km: number, hours: number, description: string): DemoItem =>
+    ({ id, owner, ownerName: '', ownerSince: since, title, category, condition, area, km, description, photos: [], status: 'available', createdAt: ago(hours) });
+  let items: DemoItem[] = [
+    sample('s1', 'ayesha', 'Pedestal fan', 'electronics', 'good', 'Near the main market', 1, 3, 'Works on all three speeds. We moved to a house with ceiling fans.'),
+    sample('s2', 'bilal', 'Class 9 and 10 science books', 'books', 'used', 'Near the college', 2, 8, 'Physics, chemistry and biology. A few pages have pencil notes.'),
+    sample('s3', 'hina', 'Wooden study table', 'furniture', 'good', 'Near the park', 3, 20, 'One drawer, about four feet wide. You will need a small pickup.'),
+    sample('s4', 'usman', "Children's winter jackets", 'clothes', 'good', 'Near the hospital', 4, 26, 'Three jackets, ages 5 to 8. Washed and ready to wear.'),
+    sample('s5', 'ayesha', 'Money plant cuttings', 'plants', 'new', 'Near the main market', 1, 30, 'Rooted in water. Bring a small jar.'),
+    sample('s6', 'bilal', 'Bicycle, 20 inch', 'sports', 'repair', 'Near the college', 2, 50, 'Needs a new rear tube. Brakes and chain are fine.'),
+    sample('mine', ME, 'Pressure cooker, 5 litre', 'kitchen', 'good', 'Your area', 1, 5, 'Comes with a spare rubber ring.'),
+  ];
+  let asks: DemoAsk[] = [
+    { id: 'a1', itemId: 'mine', userId: 'hina', userName: 'Hina', note: 'My sister has just moved into her first home and has no cooker yet.', status: 'pending' },
+    { id: 'a2', itemId: 'mine', userId: 'usman', userName: 'Usman', note: 'I cook for four students in our hostel. I can collect it any evening.', status: 'pending' },
+  ];
+  let needs: Need[] = [
+    { id: 'n1', userId: 'usman', userName: 'Usman', title: 'Reading glasses, +2.0', description: 'For my father. An old frame is fine.', category: 'other', area: 'Near the hospital', createdAt: ago(6), distanceKm: 4 },
+    { id: 'n2', userId: 'hina', userName: 'Hina', title: 'School bag for class 3', description: '', category: 'kids', area: 'Near the park', createdAt: ago(28), distanceKm: 3 },
+  ];
+  const chats: DemoChat[] = [];
+  const messages: Message[] = [];
+
+  const wait = () => new Promise((r) => setTimeout(r, 150));
+  const nameOf = (id: string) => (id === ME ? me?.name ?? '' : people[id] ?? '');
+  const setMe = (value: Me | null) => {
+    me = value;
+    listeners.forEach((cb) => cb(value));
+  };
+  const signIn = (part: Partial<Me>) => setMe({ id: ME, name: '', email: null, phone: null, since: new Date().toISOString(), ...part });
+  const find = <T extends { id: string }>(list: T[], id: string) => {
+    const found = list.find((x) => x.id === id);
+    if (!found) throw new Error('not_allowed');
+    return found;
+  };
+  const openChat = (title: string, otherId: string, itemId: string | null) => {
+    const old = chats.find((c) => c.title === title && c.otherId === otherId);
+    if (old) return old.id;
+    const chat = { id: newId(), itemId, title, otherId, unread: false };
+    chats.push(chat);
+    return chat.id;
+  };
+  const push = (chatId: string, sender: string, body: string) => {
+    const m = { id: newId(), chatId, sender, body, createdAt: new Date().toISOString() };
+    messages.push(m);
+    messageListeners.get(chatId)?.forEach((cb) => cb(m));
+    return m;
+  };
+
+  return {
+    demo: true,
+    onAuth(cb) {
+      listeners.add(cb);
+      setTimeout(() => cb(me), 0);
+      return () => void listeners.delete(cb);
+    },
+    async signInWith(provider) {
+      await wait();
+      signIn({ name: 'Sample Person', email: `sample@${provider}.example` });
+      return true;
+    },
+    sendCode: wait as Api['sendCode'],
+    async verifyCode(to) {
+      await wait();
+      signIn({ [to.kind]: to.value });
+    },
+    async signInWithPassword(email) {
+      signIn({ email });
+    },
+    changeContact: wait as Api['changeContact'],
+    async confirmContact(to) {
+      if (me) setMe({ ...me, [to.kind]: to.value });
+    },
+    async setName(name) {
+      if (me) setMe({ ...me, name });
+    },
+    async signOut() {
+      setMe(null);
+    },
+    async deleteAccount() {
+      items = items.filter((i) => i.owner !== ME);
+      needs = needs.filter((n) => n.userId !== ME);
+      asks = asks.filter((a) => a.userId !== ME);
+      chats.length = messages.length = 0;
+      setMe(null);
+    },
+
+    async items({ radiusKm, category, q, byDistance }) {
+      await wait();
+      const word = q.trim().toLowerCase();
+      return items
+        .filter((i) => i.status === 'available' && !blockedIds.has(i.owner) && i.km <= radiusKm)
+        .filter((i) => (!category || i.category === category) && `${i.title} ${i.description}`.toLowerCase().includes(word))
+        .sort((a, b) => (byDistance ? a.km - b.km : 0) || b.createdAt.localeCompare(a.createdAt))
+        .map(({ km, ...i }) => ({ ...i, distanceKm: km }));
+    },
+    async item(id) {
+      const found = items.find((i) => i.id === id);
+      return found ? { ...found, ownerName: nameOf(found.owner) } : null;
+    },
+    async addItem({ photoUris, place, ...input }) {
+      const id = newId();
+      items.push({ ...input, id, owner: ME, ownerName: '', ownerSince: since, photos: photoUris, area: place.area, km: 0, status: 'available', createdAt: new Date().toISOString() });
+      return id;
+    },
+    async deleteItem(id) {
+      items = items.filter((i) => i.id !== id);
+    },
+    async myItems() {
+      return items.filter((i) => i.owner === ME).map((i) => ({ ...i, asks: asks.filter((a) => a.itemId === i.id).length }));
+    },
+
+    async myAskFor(itemId) {
+      return asks.find((a) => a.itemId === itemId && a.userId === ME) ?? null;
+    },
+    async ask(itemId, note) {
+      asks.push({ id: newId(), itemId, userId: ME, userName: nameOf(ME), note, status: 'pending' });
+    },
+    async asksFor(itemId) {
+      return asks.filter((a) => a.itemId === itemId);
+    },
+    async myAsks() {
+      return asks.filter((a) => a.userId === ME).map((a) => ({ ...find(items, a.itemId), id: a.id, itemId: a.itemId, status: a.status }));
+    },
+    async choose(askId) {
+      const ask = find(asks, askId);
+      const item = find(items, ask.itemId);
+      ask.status = 'chosen';
+      item.status = 'reserved';
+      return openChat(item.title, ask.userId, item.id);
+    },
+    async reopen(itemId) {
+      find(items, itemId).status = 'available';
+      asks.filter((a) => a.itemId === itemId && a.status === 'chosen').forEach((a) => (a.status = 'declined'));
+    },
+    async markGiven(itemId) {
+      find(items, itemId).status = 'given';
+    },
+
+    async needs({ radiusKm, category }) {
+      await wait();
+      return needs
+        .filter((n) => !blockedIds.has(n.userId) && n.distanceKm <= radiusKm && (!category || n.category === category))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+    async addNeed({ place, ...input }) {
+      needs.push({ ...input, id: newId(), userId: ME, userName: nameOf(ME), area: place.area, distanceKm: 0, createdAt: new Date().toISOString() });
+    },
+    async deleteNeed(id) {
+      needs = needs.filter((n) => n.id !== id);
+    },
+    async offer(needId) {
+      const need = find(needs, needId);
+      return openChat(need.title, need.userId, null);
+    },
+
+    async chats() {
+      return chats
+        .filter((c) => !blockedIds.has(c.otherId))
+        .map((c) => {
+          const last = messages.filter((m) => m.chatId === c.id).at(-1);
+          return { ...c, otherName: nameOf(c.otherId), lastBody: last?.body ?? null, lastAt: last?.createdAt ?? new Date().toISOString() };
+        })
+        .reverse();
+    },
+    async messages(chatId) {
+      return messages.filter((m) => m.chatId === chatId);
+    },
+    async send(chatId, body) {
+      const sent = push(chatId, ME, body);
+      setTimeout(() => push(chatId, find(chats, chatId).otherId, 'This is a sample reply. Shall we meet near the main market tomorrow?'), 1200);
+      return sent;
+    },
+    async markRead(chatId) {
+      find(chats, chatId).unread = false;
+    },
+    onMessage(chatId, cb) {
+      const set = messageListeners.get(chatId) ?? new Set();
+      messageListeners.set(chatId, set.add(cb));
+      return () => void set.delete(cb);
+    },
+
+    report: wait as Api['report'],
+    async block(userId) {
+      blockedIds.add(userId);
+    },
+    async unblock(userId) {
+      blockedIds.delete(userId);
+    },
+    async blocked() {
+      return [...blockedIds].map((id) => ({ id, name: nameOf(id) }));
+    },
+  };
+}

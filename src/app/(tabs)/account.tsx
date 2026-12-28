@@ -1,0 +1,131 @@
+import { router, type Href } from 'expo-router';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Avatar, Button, C, Icon, Photo, T, Tag, styles, type IconName } from '../../components/ui';
+import { confirm, useApp, useLoad } from '../../lib/app';
+import { SIGN_IN, SITE_URL, SUPPORT_EMAIL } from '../../lib/config';
+import type { Category } from '../../lib/types';
+
+export default function Account() {
+  const { api, me, t, lang, setLang, place, attempt, notify } = useApp();
+  const inset = useSafeAreaInsets();
+  const { data } = useLoad(
+    async () => (me ? { items: await api.myItems(), asks: await api.myAsks() } : { items: [], asks: [] }),
+    [me?.id],
+  );
+
+  const remove = async () => {
+    if (!(await confirm(t('deleteSure'), t('deleteAccount'), t('cancel')))) return;
+    if (await attempt(() => api.deleteAccount())) notify(t('deleted'));
+  };
+
+  return (
+    <ScrollView contentContainerStyle={[styles.column, { paddingTop: inset.top + 16, paddingBottom: 40, gap: 28 }]}>
+      <T size="title" bold heading style={{ paddingHorizontal: 16 }}>{t('account')}</T>
+
+      {me ? (
+        <Group title={t('profile')} note={t('publicName')}>
+          <View style={[styles.row, { padding: 16 }]}>
+            <Avatar name={me.name} size={60} />
+            <View style={{ flex: 1 }}>
+              <T size="lead" bold lines={1}>{me.name}</T>
+              <T size="small" color={C.muted}>{t('memberSince', { d: monthYear(me.since, lang) })}</T>
+            </View>
+          </View>
+          <Row icon="person-outline" label={t('name')} value={me.name} action={t('change')} to="/edit-name" />
+          {(SIGN_IN.phone || me.phone) && <Row icon="call-outline" label={t('phoneLabel')} value={me.phone ?? t('notAdded')} ltr={!!me.phone} action={t(me.phone ? 'change' : 'add')} to="/edit-contact?kind=phone" />}
+          <Row icon="mail-outline" label={t('emailLabel')} value={me.email ?? t('notAdded')} ltr={!!me.email} action={t(me.email ? 'change' : 'add')} to="/edit-contact?kind=email" />
+        </Group>
+      ) : (
+        <View style={{ marginHorizontal: 16, padding: 20, gap: 12, borderRadius: 14, backgroundColor: C.primarySoft }}>
+          <T size="lead" bold>{t('signInTitle')}</T>
+          <T>{t('tagline')}</T>
+          <Button label={t('signIn')} onPress={() => router.push('/sign-in')} />
+        </View>
+      )}
+
+      {me && (
+        <>
+          <Group title={t('myItems')}>
+            {data?.items.map((i) => (
+              <Post key={i.id} id={i.id} title={i.title} photo={i.photos[0]} category={i.category}>
+                <Tag label={t(i.status)} tone={i.status === 'given' ? 'ok' : i.status === 'available' ? 'plain' : 'warn'} />
+                {i.status === 'available' && i.asks > 0 && <Tag label={t('requests', { n: i.asks })} tone="ok" />}
+              </Post>
+            ))}
+            {data?.items.length === 0 && <T color={C.muted} style={{ padding: 16 }}>{t('nothingYet')}</T>}
+          </Group>
+          <Group title={t('myAsks')}>
+            {data?.asks.map((a) => (
+              <Post key={a.id} id={a.itemId} title={a.title} photo={a.photos[0]} category={a.category}>
+                <Tag label={t(a.status)} tone={a.status === 'chosen' ? 'ok' : 'plain'} />
+              </Post>
+            ))}
+            {data?.asks.length === 0 && <T color={C.muted} style={{ padding: 16 }}>{t('nothingYet')}</T>}
+          </Group>
+        </>
+      )}
+
+      <Group title={t('settings')}>
+        <Row icon="location-outline" label={t('location')} value={place?.area} to="/location" />
+        <Row icon="language-outline" label={t('language')} value={lang === 'en' ? 'English' : 'اردو'} action={lang === 'en' ? 'اردو' : 'English'} onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} />
+        {me && <Row icon="ban-outline" label={t('blockedPeople')} to="/blocked" />}
+        {SITE_URL && <Row icon="logo-whatsapp" label={t('getApp')} value={t('shareWhatsapp')} to="/get" />}
+        <Row icon="help-circle-outline" label={t('help')} value={SUPPORT_EMAIL} ltr onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
+        <Row icon="lock-closed-outline" label={t('privacy')} to="/privacy" />
+        <Row icon="document-text-outline" label={t('terms')} to="/terms" />
+      </Group>
+
+      {me && (
+        <View style={{ paddingHorizontal: 16, gap: 12 }}>
+          <Button kind="outline" icon="log-out-outline" label={t('signOut')} onPress={() => attempt(() => api.signOut())} />
+          <Button kind="danger" icon="trash-outline" label={t('deleteAccount')} onPress={remove} />
+        </View>
+      )}
+    </ScrollView>
+  );
+}
+
+export const monthYear = (iso: string, lang: string) => new Date(iso).toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', { month: 'long', year: 'numeric' });
+
+function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <View style={{ gap: 8 }}>
+      <View style={{ paddingHorizontal: 16 }}>
+        <T size="lead" bold heading>{title}</T>
+      </View>
+      <View style={{ borderBottomWidth: 1, borderBottomColor: C.line }}>{children}</View>
+      {note && <T size="small" color={C.muted} style={{ paddingHorizontal: 16 }}>{note}</T>}
+    </View>
+  );
+}
+
+function Row({ icon, label, value, action, to, onPress, ltr }: { icon: IconName; label: string; value?: string; action?: string; to?: Href; onPress?(): void; ltr?: boolean }) {
+  const { rtl } = useApp();
+  return (
+    <Pressable
+      role="button"
+      accessibilityLabel={[label, value, action].filter(Boolean).join(', ')}
+      onPress={onPress ?? (() => to && router.push(to))}
+      style={({ pressed }) => [styles.row, { paddingHorizontal: 16, paddingVertical: 10, minHeight: 56, borderTopWidth: 1, borderTopColor: C.line }, pressed && { backgroundColor: C.surface }]}>
+      <Icon name={icon} color={C.muted} />
+      <View style={{ flex: 1 }}>
+        <T>{label}</T>
+        {value && <T size="small" color={C.muted} lines={1} style={ltr && { writingDirection: 'ltr' }}>{value}</T>}
+      </View>
+      {action ? <T bold color={C.primary}>{action}</T> : <Icon name={rtl ? 'chevron-back' : 'chevron-forward'} size={18} color={C.muted} />}
+    </Pressable>
+  );
+}
+
+function Post({ id, title, photo, category, children }: { id: string; title: string; photo?: string; category: Category; children: React.ReactNode }) {
+  return (
+    <Pressable role="link" accessibilityLabel={title} onPress={() => router.push(`/item/${id}`)} style={({ pressed }) => [styles.row, { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line }, pressed && { backgroundColor: C.surface }]}>
+      <Photo uri={photo} category={category} label={title} iconSize={24} style={{ width: 56, height: 56, borderRadius: 8 }} />
+      <View style={{ flex: 1, gap: 4 }}>
+        <T bold lines={1}>{title}</T>
+        <View style={styles.wrap}>{children}</View>
+      </View>
+    </Pressable>
+  );
+}

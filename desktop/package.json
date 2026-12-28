@@ -1,0 +1,9 @@
+{
+  "name": "dast-e-kher-desktop",
+  "productName": "Dast-e-kher",
+  "version": "1.0.0",
+  "description": "Give what you don't use to someone nearby who needs it.",
+  "author": "Dast-e-kher",
+  "private": true,
+  "main": "main.cjs"
+}

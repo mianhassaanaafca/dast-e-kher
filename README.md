@@ -1,0 +1,84 @@
+# Dast-e-kher (دستِ خیر)
+
+Give what you don't use to someone nearby who needs it. One codebase makes the iPhone, Android, Windows, Mac and web apps.
+
+- `src/app` – screens. `src/components` – shared pieces. `src/lib` – data, language, location.
+- `supabase/migrations/0001_init.sql` – the whole backend: tables, access rules, distance search.
+- `desktop` – the Windows and Mac window. `store` – text and checklist for the app stores.
+
+Without backend keys the app runs on **sample data**. Store builds refuse to run that way.
+
+## Try it
+
+```
+npm install
+npm run web        # in the browser
+npm start          # scan the code with Expo Go on your phone
+npm run desktop    # as a desktop app
+npm test           # access rules and form checks
+npm run typecheck
+```
+
+## 1. Backend (Supabase)
+
+1. Create a project at supabase.com. Open **SQL Editor**, paste `supabase/migrations/0001_init.sql`, and run it once.
+2. Copy `.env.example` to `.env` and fill in the project URL, the **publishable** key (never the secret key) and your support email.
+3. **Authentication → URL Configuration**: add the redirect addresses `dastekher://auth` and your website address.
+4. **Authentication → Emails**: connect an email-sending service under *SMTP Settings* first; Supabase does not let you edit the templates without one, and the app's email codes need edited templates. Then in *Confirm signup*, *Magic link* and *Change email address*, show the code with `{{ .Token }}`. Under Email settings turn off *Secure email change*, because the app asks for one code, sent to the new address.
+
+## 2. Sign-in methods
+
+All four are in the app. Each needs switching on in **Authentication → Providers**. List the ones you switched on in `EXPO_PUBLIC_SIGN_IN`; the app hides the rest. **Google and email are enough to start and cost nothing**.
+
+| Method | What you need |
+| --- | --- |
+| Email code | The email-sending service from the step above |
+| Phone code | An SMS company account (Twilio, MessageBird, Vonage or similar). Every SMS costs money. Set a daily limit and turn on CAPTCHA or rate limits against abuse |
+| Google | An OAuth client of type *Web application* in Google Cloud Console, with the callback address Supabase shows you |
+| Apple | A paid Apple Developer account. Create a Services ID and a key. In Supabase's *Client IDs* put the Services ID first, then `com.dastekher.app`. The generated secret expires after 6 months, so set a reminder |
+
+The email and phone live only in Supabase's private login table. The access rules never expose them, and `npm test` checks this.
+
+## 3. Share it on WhatsApp
+
+You send one link: `https://your-address/get`. It shows each person what to do on their phone.
+
+| Phone | What people do |
+| --- | --- |
+| iPhone | Open the link in Safari, Share, Add to Home Screen. Apple does not allow installing an app file from WhatsApp |
+| Android | Add to Home screen in the same way, or download the APK |
+| Windows, Mac | Use the website, or download the app from section 4 |
+
+**Website** (free on Cloudflare Pages):
+
+1. Put the address in `EXPO_PUBLIC_SITE_URL`, for example `https://dastekher.pages.dev`, and run `npm run web:build`. It makes `dist` and stops if `.env` is not filled in.
+2. In the Cloudflare dashboard open **Workers & Pages**, create a Pages project with **Direct Upload**, name it `dastekher`, and upload the `dist` folder.
+3. If Cloudflare gives a different address, correct `EXPO_PUBLIC_SITE_URL`, then build and upload again. Add the real address to Supabase's Site URL and redirect addresses.
+
+To change the website for everyone, build again and upload the new `dist` as a new deployment. You can connect your own domain later under **Custom domains** at no extra hosting cost.
+
+## 4. Android, Windows and Mac apps
+
+GitHub builds all three for free and gives download links that never change. A Mac app can only be made on a Mac, which GitHub provides.
+
+1. Put this project in a **public** GitHub repository. Files in a private one cannot be downloaded by other people.
+2. Run `npm run android:key` once. Keep `android-key.p12` safe: without it, people must uninstall the app before they can get an update.
+3. In **Settings → Secrets and variables → Actions**, add the *secret* `ANDROID_KEY` (the text in `android-key.key`) and the *variable* `APP_ENV` (the contents of `.env`).
+4. Run **Actions → Build apps**. The files appear under **Releases**.
+5. Set `EXPO_PUBLIC_DOWNLOADS_URL=https://github.com/NAME/REPO/releases/latest/download` in `.env`, then build and upload the website again. The download buttons appear on `/get`.
+
+People install each new version themselves. For a new version, change the code on GitHub and repeat step 4.
+
+- **iPhone**: Apple does not allow installing an app file from a website. People add the website to the Home Screen. A real iPhone app needs a paid Apple Developer account and the App Store or TestFlight.
+- **Android**: phones ask for permission to install from the browser. Google is starting to require that developers verify their identity even for apps shared outside the Play Store, worldwide from 2027. See developer.android.com/developer-verification.
+- **Windows and Mac**: without paid certificates Windows shows a SmartScreen warning, and Macs block the first start until the person allows it.
+
+To make only the Windows installer on this computer, run `npm run desktop:build` with `RELEASE=1`, in a short folder path such as `C:\dev\dast-e-kher`. "Use my location" uses the Windows location service. In testing it sometimes did not answer the first time; the app then asks people to choose a city.
+
+The stores remain possible later: use `eas.json` with `--profile production`, and `store/listing.md`.
+
+## Running it
+
+- Reports: Supabase → Table editor → `reports`. Three different people reporting a post hides it automatically. To restore it, set its `status` back and mark the reports `resolved`. The terms promise a review within 24 hours.
+- Add local-language words to `banned_words`. The starting list is short.
+- To remove a person, delete them in Authentication → Users.

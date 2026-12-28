@@ -1,0 +1,38 @@
+appId: com.dastekher.desktop
+productName: Dast-e-kher
+directories:
+  app: desktop
+  output: release
+beforeBuild: ./scripts/no-node-modules.cjs
+# The screens ship beside the app, not in it: the packager drops folders named node_modules,
+# and Expo puts the icon font in one.
+files: ["**/*", "!web"]
+extraResources:
+  - from: desktop/web
+    to: web
+    filter: ["**/*"]
+icon: desktop/icon.png
+# No version in the name, so the download links on the website never change.
+artifactName: Dast-e-kher-${os}.${ext}
+protocols:
+  - name: Dast-e-kher sign-in
+    schemes: [dastekher]
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  category: public.app-category.social-networking
+  # Signed without an Apple certificate: Apple-chip Macs refuse an app with no signature at all.
+  # With a paid Apple Developer certificate, remove these two lines.
+  identity: "-"
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [universal]
+  extendInfo:
+    NSLocationUsageDescription: Dast-e-kher uses your location to show free items near you.
+    NSLocationWhenInUseUsageDescription: Dast-e-kher uses your location to show free items near you.

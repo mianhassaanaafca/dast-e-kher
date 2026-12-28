@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Dast-e-kher",
+  "short_name": "Dast-e-kher",
+  "description": "Give what you don't use to someone nearby who needs it.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#A3154A",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
