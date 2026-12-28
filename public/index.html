@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Dast-e-kher</title>
     <meta name="description" content="Give what you don’t use to someone nearby who needs it. Always free." />
+    <!-- Proves to Google Search Console who owns the website. Keep it. -->
+    <meta name="google-site-verification" content="19tK-Yqim5xb35wyQJwXgGMIQlxD3RgSXruBzfW_gFo" />
     <!-- The picture and text WhatsApp shows with the link. scripts/web-build.mjs fills in %SITE_URL%. -->
     <meta property="og:title" content="Dast-e-kher: free items nearby" />
     <meta property="og:description" content="Give what you don’t use to someone nearby who needs it. Always free." />
@@ -19,10 +21,20 @@
       html, body { height: 100%; }
       body { overflow: hidden; }
       #root { display: flex; height: 100%; flex: 1; }
+      #loading { max-width: 600px; margin: 0 auto; padding: 24px 20px; font: 16px/1.5 system-ui, sans-serif; color: #2A1622; }
+      #loading h1 { font-size: 24px; margin: 0 0 8px; color: #A3154A; }
+      #loading a { color: #A3154A; font-weight: 600; margin-inline-end: 20px; }
     </style>
   </head>
   <body>
-    <noscript>Please turn on JavaScript to use Dast-e-kher.</noscript>
-    <div id="root"></div>
+    <!-- Shown while the app loads, and to anyone reading the page without JavaScript. The app replaces it. -->
+    <div id="root">
+      <main id="loading">
+        <h1>Dast-e-kher</h1>
+        <p>Give what you don’t use to someone nearby who needs it. Post things you no longer use, choose who receives each one, and agree on a place to meet in a private chat. Always free: no selling and no ads.</p>
+        <p><a href="/get">Get the app</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a></p>
+        <noscript><p>Please turn on JavaScript to use Dast-e-kher.</p></noscript>
+      </main>
+    </div>
   </body>
 </html>

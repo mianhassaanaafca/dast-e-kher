@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { About } from '../components/about';
 import { ContactForm } from '../components/contact';
 import { NameForm } from '../components/name';
 import { Button, C, Chip, Field, Screen, T, styles } from '../components/ui';
@@ -10,19 +11,24 @@ import { parseContact } from '../lib/contact';
 import type { Contact } from '../lib/types';
 
 export default function SignIn() {
-  const { api, me, t, attempt } = useApp();
+  const { api, me, t, lang, setLang, attempt } = useApp();
   const [kind, setKind] = useState<Contact['kind']>(SIGN_IN.phone ? 'phone' : 'email');
   const [withPassword, setWithPassword] = useState(false);
   const done = !!me?.name;
 
   useEffect(() => {
-    if (done) router.canGoBack() ? router.back() : router.replace('/');
+    if (done) router.replace('/');
   }, [done]);
 
-  if (me) return <Screen title={t('nameTitle')}>{!done && <NameForm />}</Screen>;
+  if (me) return <Screen title={t('nameTitle')} back={false}>{!done && <NameForm />}</Screen>;
 
   return (
-    <Screen title={t('signIn')}>
+    <Screen
+      title={t('appName')}
+      back={false}
+      right={<Button kind="quiet" label={lang === 'en' ? 'اردو' : 'English'} onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} />}>
+      <About />
+
       <View style={{ gap: 4 }}>
         <T size="title" bold heading>{t('signInTitle')}</T>
         <T color={C.muted}>{t('signInHint')}</T>
@@ -51,6 +57,7 @@ export default function SignIn() {
         <View style={[styles.wrap, { gap: 20 }]}>
           <T size="small" bold color={C.primary} onPress={() => router.push('/terms')}>{t('terms')}</T>
           <T size="small" bold color={C.primary} onPress={() => router.push('/privacy')}>{t('privacy')}</T>
+          <T size="small" bold color={C.primary} onPress={() => router.push('/get')}>{t('getApp')}</T>
         </View>
       </View>
     </Screen>

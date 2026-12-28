@@ -3,7 +3,7 @@
 Give what you don't use to someone nearby who needs it. One codebase makes the iPhone, Android, Windows, Mac and web apps.
 
 - `src/app` – screens. `src/components` – shared pieces. `src/lib` – data, language, location.
-- `supabase/migrations/0001_init.sql` – the whole backend: tables, access rules, distance search.
+- `supabase/migrations` – the whole backend: tables, access rules, distance search. Nobody can use the app or read posts without signing in.
 - `desktop` – the Windows and Mac window. `store` – text and checklist for the app stores.
 
 Without backend keys the app runs on **sample data**. Store builds refuse to run that way.
@@ -21,7 +21,7 @@ npm run typecheck
 
 ## 1. Backend (Supabase)
 
-1. Create a project at supabase.com. Open **SQL Editor**, paste `supabase/migrations/0001_init.sql`, and run it once.
+1. Create a project at supabase.com. Open **SQL Editor**, and run each file in `supabase/migrations` once, in order.
 2. Copy `.env.example` to `.env` and fill in the project URL, the **publishable** key (never the secret key) and your support email.
 3. **Authentication → URL Configuration**: add the redirect addresses `dastekher://auth` and your website address.
 4. **Authentication → Emails**: connect an email-sending service under *SMTP Settings* first; Supabase does not let you edit the templates without one, and the app's email codes need edited templates. Then in *Confirm signup*, *Magic link* and *Change email address*, show the code with `{{ .Token }}`. Under Email settings turn off *Secure email change*, because the app asks for one code, sent to the new address.

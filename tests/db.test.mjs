@@ -31,7 +31,7 @@ before(async () => {
     create function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
     grant usage on schema auth, storage, public to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated;`);
-  await db.exec(readFileSync(new URL('../supabase/migrations/0001_init.sql', import.meta.url), 'utf8'));
+  for (const file of ['0001_init', '0002_members_only']) await db.exec(readFileSync(new URL(`../supabase/migrations/${file}.sql`, import.meta.url), 'utf8'));
   for (const id of [ali, sara, omar, zoya]) await db.query('insert into auth.users (id) values ($1)', [id]);
   item = await addItem(ali);
 });
@@ -41,12 +41,20 @@ test('exact position is never stored', () => {
   assert.equal(item.lng, 73.06);
 });
 
-test('visitors can browse nearby, and only nearby', async () => {
+test('members can browse nearby, and only nearby', async () => {
   const near = `select * from public.nearby_items($1, $2, $3)`;
-  const isb = await as(null, near, [33.6844, 73.0479, 10]);
+  const isb = await as(sara, near, [33.6844, 73.0479, 10]);
   assert.equal(isb.length, 1);
   assert.ok(isb[0].distance_km > 3 && isb[0].distance_km < 5);
-  assert.equal((await as(null, near, [31.5204, 74.3587, 50])).length, 0); // Lahore
+  assert.equal((await as(sara, near, [31.5204, 74.3587, 50])).length, 0); // Lahore
+});
+
+test('visitors see nothing without signing in', async () => {
+  for (const table of ['profiles', 'items', 'needs', 'requests', 'chats', 'messages']) {
+    await assert.rejects(as(null, `select * from public.${table}`), /permission denied/, table);
+  }
+  await assert.rejects(as(null, 'select * from public.nearby_items(33.68, 73.05, 10)'), /permission denied/);
+  await assert.rejects(as(null, 'select * from public.nearby_needs(33.68, 73.05, 10)'), /permission denied/);
 });
 
 test('visitors cannot post, and nobody can set protected columns', async () => {
@@ -97,13 +105,13 @@ test('a giver can change their mind, then finish', async () => {
   await as(ali, 'select public.choose_request($1)', [reqOmar]);
   await assert.rejects(as(omar, 'select public.mark_given($1)', [item.id]), /not_allowed/);
   await as(ali, 'select public.mark_given($1)', [item.id]);
-  assert.equal((await as(null, 'select * from public.nearby_items(33.7, 73.05, 10)')).length, 0);
+  assert.equal((await as(zoya, 'select * from public.nearby_items(33.7, 73.05, 10)')).length, 0);
 });
 
 test('needs: someone else can offer, the asker cannot', async () => {
   const n = (await as(zoya, `insert into public.needs (title, category, area, lat, lng)
     values ('Study table', 'furniture', 'G-9', 33.69, 73.03) returning id`))[0];
-  assert.equal((await as(null, 'select * from public.nearby_needs(33.7, 73.05, 10)')).length, 1);
+  assert.equal((await as(ali, 'select * from public.nearby_needs(33.7, 73.05, 10)')).length, 1);
   await assert.rejects(as(zoya, 'select public.offer_need($1)', [n.id]), /not_allowed/);
   const first = await as(ali, 'select public.offer_need($1) as c', [n.id]);
   assert.deepEqual(await as(ali, 'select public.offer_need($1) as c', [n.id]), first);
@@ -118,7 +126,7 @@ test('blocking hides posts and stops messages both ways', async () => {
 
 test('three reports hide a post, one person cannot do it alone', async () => {
   const bad = await addItem(ali, 'Suspicious thing');
-  const count = async () => (await as(null, 'select * from public.items where id = $1', [bad.id])).length;
+  const count = async () => (await as(zoya, 'select * from public.items where id = $1', [bad.id])).length;
   for (let i = 0; i < 3; i++) await as(sara, `select public.report('item', $1, 'scam')`, [bad.id]);
   assert.equal(await count(), 1);
   await as(omar, `select public.report('item', $1, 'scam')`, [bad.id]);
@@ -137,7 +145,7 @@ test('deleting an account removes everything the person made', async () => {
 test('a Google sign-in fills in the name and never exposes email or phone', async () => {
   const id = '00000000-0000-0000-0000-000000000009';
   await db.query('insert into auth.users values ($1, $2, $3, $4)', [id, 'private@example.com', '923001234567', { full_name: 'Nadia Khan' }]);
-  const [profile] = await as(null, 'select * from public.profiles where id = $1', [id]);
+  const [profile] = await as(sara, 'select * from public.profiles where id = $1', [id]);
   assert.deepEqual(Object.keys(profile).sort(), ['created_at', 'id', 'name']);
   assert.equal(profile.name, 'Nadia Khan');
   await assert.rejects(as(sara, 'select * from auth.users'), /permission denied/);

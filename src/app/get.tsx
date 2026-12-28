@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
+import { About } from '../components/about';
 import { Button, C, Icon, Screen, T, styles, type IconName } from '../components/ui';
 import { useApp } from '../lib/app';
 import { DOWNLOADS, SITE_URL } from '../lib/config';
@@ -10,7 +11,7 @@ export default function GetTheApp() {
   const share = () => Linking.openURL(`https://wa.me/?text=${encodeURIComponent(`${t('shareText')}\n${SITE_URL}/get`)}`);
   return (
     <Screen title={t('getApp')}>
-      <T size="title" bold heading color={C.primary}>{t('tagline')}</T>
+      <About />
       <Button icon="open-outline" label={t('openNow')} onPress={() => router.replace('/')} />
 
       <Device icon="logo-apple" title={t('onIphone')} steps={t('iphoneSteps')} />
@@ -28,6 +29,10 @@ export default function GetTheApp() {
         </>
       )}
       {SITE_URL && <Button kind="outline" icon="logo-whatsapp" label={t('shareWhatsapp')} onPress={share} />}
+      <View style={[styles.wrap, { gap: 20 }]}>
+        <T size="small" bold color={C.primary} onPress={() => router.push('/terms')}>{t('terms')}</T>
+        <T size="small" bold color={C.primary} onPress={() => router.push('/privacy')}>{t('privacy')}</T>
+      </View>
     </Screen>
   );
 }

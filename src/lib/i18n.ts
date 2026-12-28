@@ -35,6 +35,7 @@ const en = {
 
   noChats: 'No chats yet', noChatsHint: 'A chat opens when a giver chooses you, or when you offer something someone needs.', writeMessage: 'Write a message', send: 'Send', newChat: 'Say salam and agree on a place to meet.', you: 'You',
 
+  about: 'Post things you no longer use. People nearby ask for them and you choose who receives each one. Then you agree on a place to meet in a private chat. No selling and no ads.',
   signIn: 'Sign in', signInTitle: 'Sign in or create an account', signInHint: 'New here? An account is made for you automatically.', signInNeeded: 'Sign in to continue',
   withGoogle: 'Continue with Google', withApple: 'Continue with Apple', or: 'or', phone: 'Phone', email: 'Email',
   phoneLabel: 'Phone number', emailLabel: 'Email address', phoneHint: 'For example: 0300 1234567', emailHint: 'name@example.com', sendCode: 'Send code',
@@ -108,6 +109,7 @@ const ur: Record<Key, string> = {
 
   noChats: 'ابھی کوئی چیٹ نہیں', noChatsHint: 'چیٹ تب کھلتی ہے جب دینے والا آپ کو چنے، یا آپ کسی کی ضرورت پوری کرنے کی پیشکش کریں۔', writeMessage: 'پیغام لکھیں', send: 'بھیجیں', newChat: 'سلام کریں اور ملنے کی جگہ طے کریں۔', you: 'آپ',
 
+  about: 'جو چیزیں آپ استعمال نہیں کرتے وہ پوسٹ کریں۔ قریب کے لوگ مانگتے ہیں اور آپ چنتے ہیں کہ کسے دینی ہے۔ پھر نجی چیٹ میں ملنے کی جگہ طے کریں۔ نہ خرید و فروخت، نہ اشتہارات۔',
   signIn: 'سائن اِن', signInTitle: 'سائن اِن کریں یا اکاؤنٹ بنائیں', signInHint: 'پہلی بار آئے ہیں؟ آپ کا اکاؤنٹ خود بن جائے گا۔', signInNeeded: 'جاری رکھنے کے لیے سائن اِن کریں',
   withGoogle: 'Google سے جاری رکھیں', withApple: 'Apple سے جاری رکھیں', or: 'یا', phone: 'فون', email: 'ای میل',
   phoneLabel: 'فون نمبر', emailLabel: 'ای میل ایڈریس', phoneHint: 'مثلاً: 0300 1234567', emailHint: 'name@example.com', sendCode: 'کوڈ بھیجیں',

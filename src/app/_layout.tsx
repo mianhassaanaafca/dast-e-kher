@@ -8,6 +8,7 @@ import { AppProvider, useApp } from '../lib/app';
 
 SplashScreen.preventAutoHideAsync();
 const showApp = () => void SplashScreen.hideAsync();
+const MEMBERS_ONLY = ['(tabs)', 'location', 'item/[id]', 'chat/[id]', 'give', 'new-need', 'report', 'blocked', 'edit-name', 'edit-contact'];
 
 export default function RootLayout() {
   return (
@@ -20,12 +21,18 @@ export default function RootLayout() {
 }
 
 function Shell() {
-  const { rtl, toast } = useApp();
+  const { me, rtl, toast } = useApp();
   const inset = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: C.white }}>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.white, direction: rtl ? 'rtl' : 'ltr' } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.white, direction: rtl ? 'rtl' : 'ltr' } }}>
+        <Stack.Screen name="sign-in" />
+        {/* Everything needs an account except sign-in and the public pages: get, privacy, terms and delete-account. */}
+        <Stack.Protected guard={!!me?.name} redirectTo="sign-in">
+          {MEMBERS_ONLY.map((name) => <Stack.Screen key={name} name={name} />)}
+        </Stack.Protected>
+      </Stack>
       {toast && (
         <View role="alert" style={{ position: 'absolute', start: 16, end: 16, bottom: inset.bottom + 84, alignItems: 'center', pointerEvents: 'none' }}>
           <View style={{ backgroundColor: C.ink, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12, maxWidth: 480 }}>
