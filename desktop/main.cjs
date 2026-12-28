@@ -76,6 +76,13 @@ else {
       });
     });
 
+    ipcMain.handle('read-version', async (_event, url) => {
+      if (typeof url !== 'string' || !/^https:\/\/github\.com\/[^?#]+\/version\.txt$/.test(url)) throw new Error('bad address');
+      const res = await net.fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20_000) });
+      if (!res.ok) throw new Error(`network ${res.status}`);
+      return (await res.text()).slice(0, 20);
+    });
+
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
     createWindow();
     app.on('activate', () => win ?? createWindow());

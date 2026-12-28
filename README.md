@@ -64,8 +64,9 @@ GitHub builds all three for free and gives download links that never change. A M
 1. Put this project in a **public** GitHub repository. Files in a private one cannot be downloaded by other people.
 2. Set `EXPO_PUBLIC_DOWNLOADS_URL=https://github.com/NAME/REPO/releases/latest/download` in `.env`.
 3. Run `npm run github:secret`. In **Settings → Secrets and variables → Actions**, add a *secret* named `APP_SETTINGS` with the text of `github-secret.key`. Keep `android-key.p12` safe: without it, people must uninstall the app before they can get an update.
-4. Run **Actions → Build apps**. The files appear under **Releases**.
-5. Build and upload the website again. The download buttons appear on `/get`.
+4. Installed apps compare their build number with the newest release and offer an **Update** button. Every new build reaches people this way.
+5. Run **Actions → Build apps**. The files appear under **Releases**.
+6. Build and upload the website again. The download buttons appear on `/get`.
 
 People install each new version themselves. For a new version, change the code on GitHub and repeat step 4.
 

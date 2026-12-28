@@ -18,6 +18,8 @@ export const DOWNLOADS = downloads ? {
   android: `${downloads}/Dast-e-kher-android.apk`,
   windows: `${downloads}/Dast-e-kher-win.exe`,
   mac: `${downloads}/Dast-e-kher-mac.dmg`,
+  /** The number of the newest build, written by .github/workflows/apps.yml */
+  version: `${downloads}/version.txt`,
 } : null;
 
 const inBrowser = Platform.OS === 'web' && !desktop && typeof window !== 'undefined';

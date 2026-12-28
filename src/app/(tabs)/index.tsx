@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, TextInput, View, useWindowDimensions } from 'react-native';
 import { Filters, PlaceBar, roughKm, useFilters } from '../../components/nearby';
 import { Button, C, Chip, Empty, Icon, Loading, Photo, T, styles } from '../../components/ui';
+import { UpdateNotice } from '../../components/update';
 import { useApp, useLoad } from '../../lib/app';
 
 export default function Home() {
@@ -40,6 +41,7 @@ export default function Home() {
         refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={C.primary} />}
         ListHeaderComponent={
           <View style={{ gap: 14, paddingTop: 8 }}>
+            <UpdateNotice style={{ marginHorizontal: 16 }} />
             <View style={{ marginHorizontal: 16, justifyContent: 'center' }}>
               <TextInput
                 value={typed}

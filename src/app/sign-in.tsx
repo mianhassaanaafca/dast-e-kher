@@ -5,6 +5,7 @@ import { About } from '../components/about';
 import { ContactForm } from '../components/contact';
 import { NameForm } from '../components/name';
 import { Button, C, Chip, Field, Screen, T, styles } from '../components/ui';
+import { UpdateNotice } from '../components/update';
 import { useApp } from '../lib/app';
 import { SIGN_IN } from '../lib/config';
 import { parseContact } from '../lib/contact';
@@ -27,6 +28,7 @@ export default function SignIn() {
       title={t('appName')}
       back={false}
       right={<Button kind="quiet" label={lang === 'en' ? 'اردو' : 'English'} onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} />}>
+      <UpdateNotice />
       <About />
 
       <View style={{ gap: 4 }}>

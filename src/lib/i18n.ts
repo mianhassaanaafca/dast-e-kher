@@ -35,6 +35,10 @@ const en = {
 
   noChats: 'No chats yet', noChatsHint: 'A chat opens when a giver chooses you, or when you offer something someone needs.', writeMessage: 'Write a message', send: 'Send', newChat: 'Say salam and agree on a place to meet.', you: 'You',
 
+  updateTitle: 'Update available', updateNow: 'Update', checkUpdate: 'Check', appVersion: 'App version', upToDate: 'You have the newest version.',
+  updateAndroid: 'When the download finishes, open the file and tap Update. You stay signed in.',
+  updateWindows: 'When the download finishes, open the file and follow the steps. You stay signed in.',
+  updateMac: 'When the download finishes, close Dast-e-kher, open the file and drag the app into Applications. Choose Replace. You stay signed in.',
   about: 'Post things you no longer use. People nearby ask for them and you choose who receives each one. Then you agree on a place to meet in a private chat. No selling and no ads.',
   signIn: 'Sign in', signInTitle: 'Sign in or create an account', signInHint: 'New here? An account is made for you automatically.', signInNeeded: 'Sign in to continue',
   withGoogle: 'Continue with Google', withApple: 'Continue with Apple', or: 'or', phone: 'Phone', email: 'Email',
@@ -109,6 +113,10 @@ const ur: Record<Key, string> = {
 
   noChats: 'ابھی کوئی چیٹ نہیں', noChatsHint: 'چیٹ تب کھلتی ہے جب دینے والا آپ کو چنے، یا آپ کسی کی ضرورت پوری کرنے کی پیشکش کریں۔', writeMessage: 'پیغام لکھیں', send: 'بھیجیں', newChat: 'سلام کریں اور ملنے کی جگہ طے کریں۔', you: 'آپ',
 
+  updateTitle: 'نیا ورژن دستیاب ہے', updateNow: 'اپ ڈیٹ کریں', checkUpdate: 'چیک کریں', appVersion: 'ایپ کا ورژن', upToDate: 'آپ کے پاس تازہ ترین ورژن ہے۔',
+  updateAndroid: 'ڈاؤن لوڈ مکمل ہونے پر فائل کھولیں اور Update دبائیں۔ آپ سائن اِن رہیں گے۔',
+  updateWindows: 'ڈاؤن لوڈ مکمل ہونے پر فائل کھولیں اور ہدایات پر عمل کریں۔ آپ سائن اِن رہیں گے۔',
+  updateMac: 'ڈاؤن لوڈ مکمل ہونے پر دستِ خیر بند کریں، فائل کھولیں اور ایپ کو Applications میں ڈالیں۔ پھر Replace چنیں۔ آپ سائن اِن رہیں گے۔',
   about: 'جو چیزیں آپ استعمال نہیں کرتے وہ پوسٹ کریں۔ قریب کے لوگ مانگتے ہیں اور آپ چنتے ہیں کہ کسے دینی ہے۔ پھر نجی چیٹ میں ملنے کی جگہ طے کریں۔ نہ خرید و فروخت، نہ اشتہارات۔',
   signIn: 'سائن اِن', signInTitle: 'سائن اِن کریں یا اکاؤنٹ بنائیں', signInHint: 'پہلی بار آئے ہیں؟ آپ کا اکاؤنٹ خود بن جائے گا۔', signInNeeded: 'جاری رکھنے کے لیے سائن اِن کریں',
   withGoogle: 'Google سے جاری رکھیں', withApple: 'Apple سے جاری رکھیں', or: 'یا', phone: 'فون', email: 'ای میل',

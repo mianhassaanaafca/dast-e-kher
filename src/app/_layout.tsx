@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, T } from '../components/ui';
 import { AppProvider, useApp } from '../lib/app';
+import { useUpdateChecks } from '../lib/update';
 
 SplashScreen.preventAutoHideAsync();
 const showApp = () => void SplashScreen.hideAsync();
@@ -23,6 +24,7 @@ export default function RootLayout() {
 function Shell() {
   const { me, rtl, toast } = useApp();
   const inset = useSafeAreaInsets();
+  useUpdateChecks();
   return (
     <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', backgroundColor: C.white }}>
       <StatusBar style="dark" />

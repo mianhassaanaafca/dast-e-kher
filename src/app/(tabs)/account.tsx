@@ -5,10 +5,12 @@ import { Avatar, Button, C, Icon, Photo, T, Tag, styles, type IconName } from '.
 import { confirm, useApp, useLoad } from '../../lib/app';
 import { SIGN_IN, SITE_URL, SUPPORT_EMAIL } from '../../lib/config';
 import type { Category } from '../../lib/types';
+import { BUILD, CAN_UPDATE, checkForUpdate, downloadUpdate, useUpdateAvailable } from '../../lib/update';
 
 export default function Account() {
   const { api, me, t, lang, setLang, place, attempt, notify } = useApp();
   const inset = useSafeAreaInsets();
+  const updateReady = useUpdateAvailable();
   const { data } = useLoad(
     async () => (me ? { items: await api.myItems(), asks: await api.myAsks() } : { items: [], asks: [] }),
     [me?.id],
@@ -18,6 +20,11 @@ export default function Account() {
     if (!(await confirm(t('deleteSure'), t('deleteAccount'), t('cancel')))) return;
     if (await attempt(() => api.deleteAccount())) notify(t('deleted'));
   };
+
+  const update = () => attempt(async () => {
+    if (updateReady) await downloadUpdate();
+    else if (!(await checkForUpdate())) notify(t('upToDate'));
+  });
 
   return (
     <ScrollView contentContainerStyle={[styles.column, { paddingTop: inset.top + 16, paddingBottom: 40, gap: 28 }]}>
@@ -71,6 +78,7 @@ export default function Account() {
         <Row icon="language-outline" label={t('language')} value={lang === 'en' ? 'English' : 'اردو'} action={lang === 'en' ? 'اردو' : 'English'} onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} />
         {me && <Row icon="ban-outline" label={t('blockedPeople')} to="/blocked" />}
         {SITE_URL && <Row icon="logo-whatsapp" label={t('getApp')} value={t('shareWhatsapp')} to="/get" />}
+        {CAN_UPDATE && <Row icon="refresh-outline" label={t('appVersion')} value={updateReady ? t('updateTitle') : String(BUILD)} action={t(updateReady ? 'updateNow' : 'checkUpdate')} onPress={update} />}
         <Row icon="help-circle-outline" label={t('help')} value={SUPPORT_EMAIL} ltr onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} />
         <Row icon="lock-closed-outline" label={t('privacy')} to="/privacy" />
         <Row icon="document-text-outline" label={t('terms')} to="/terms" />
