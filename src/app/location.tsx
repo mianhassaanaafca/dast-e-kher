@@ -1,18 +1,32 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { TehsilPicker } from '../components/place';
 import { Button, C, Field, Icon, Screen, T, styles } from '../components/ui';
 import { useApp } from '../lib/app';
+import { inBrowser } from '../lib/config';
+import { errorKey, type Key } from '../lib/i18n';
 import { findMe } from '../lib/location';
-import { toPlace } from '../lib/places';
+import { fullName, toPlace } from '../lib/places';
 import type { Place } from '../lib/types';
 
 export default function LocationScreen() {
-  const { t, lang, setLang, place, setPlace, attempt } = useApp();
+  const { t, lang, setLang, place, setPlace } = useApp();
   const [draft, setDraft] = useState<Place | null>(place);
-  const [located, setLocated] = useState(false);
+  const [located, setLocated] = useState(0); // how many times the position was found
+  const [search, setSearch] = useState<Key | 'busy' | null>(null); // looking, or what went wrong
 
+  const find = async () => {
+    setSearch('busy');
+    try {
+      setDraft(await findMe(lang));
+      setLocated((n) => n + 1);
+      setSearch(null);
+    } catch (e) {
+      if (__DEV__) console.warn(e);
+      setSearch(errorKey(e));
+    }
+  };
   const save = () => {
     setPlace({ ...draft!, area: draft!.area.trim() });
     router.canGoBack() ? router.back() : router.replace('/');
@@ -36,9 +50,26 @@ export default function LocationScreen() {
         </View>
         <T color={C.muted}>{t('whereHint')}</T>
       </View>
-      <Button kind="outline" icon="navigate" label={t('useLocation')} onPress={() => attempt(async () => { setDraft(await findMe(lang)); setLocated(true); })} />
-      {located && <T size="small" color={C.muted}>{t('checkTehsil')}</T>}
-      <TehsilPicker district={draft?.district} tehsil={draft?.tehsil} onPick={pick} />
+      <Button kind="outline" icon="navigate" label={t('useLocation')} onPress={find} />
+      {search === 'busy' ? (
+        <T color={C.muted} center>{t('finding')}</T>
+      ) : search ? (
+        <View role="alert" style={{ gap: 6, padding: 14, borderRadius: 12, backgroundColor: C.surface }}>
+          <T bold>{t(search)}</T>
+          {search === 'e_location_denied' && <T color={C.muted}>{t(Platform.OS !== 'web' ? 'allowOnPhone' : inBrowser ? 'allowInBrowser' : 'allowOnComputer')}</T>}
+          {search === 'e_location_denied' && Platform.OS !== 'web' && <Button kind="outline" icon="settings" label={t('openSettings')} onPress={() => Linking.openSettings()} />}
+        </View>
+      ) : located > 0 && draft?.district && draft.tehsil ? (
+        <View role="status" style={{ gap: 2, padding: 14, borderRadius: 12, backgroundColor: C.surface }}>
+          <View style={[styles.row, { gap: 8 }]}>
+            <Icon name="checkmark-circle" color={C.primary} />
+            <T bold style={{ flexShrink: 1 }}>{t('foundYou', { n: fullName(draft.district, draft.tehsil, lang) })}</T>
+          </View>
+          <T size="small" color={C.muted}>{t('checkTehsil')}</T>
+        </View>
+      ) : null}
+      {/* A new key closes any list that was open, so it shows the tehsil that was found. */}
+      <TehsilPicker key={located} district={draft?.district} tehsil={draft?.tehsil} onPick={pick} />
       {draft && <Field label={t('yourArea')} hint={t('areaHint')} value={draft.area} onChangeText={(area) => setDraft({ ...draft, area })} maxLength={80} />}
     </Screen>
   );

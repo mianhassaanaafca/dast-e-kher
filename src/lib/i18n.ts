@@ -70,18 +70,19 @@ const en = {
   e_generic: 'Something went wrong. Check your connection and try again.', e_bad_code: 'That code is wrong or has expired.', e_bad_password: 'That email and password do not match.',
   e_contact: 'Enter a valid one.', e_banned_words: 'That contains a word we do not allow.', e_contact_details: 'Please leave out phone numbers and emails. Use chat instead.',
   e_too_many_posts: 'You have posted a lot today. Try again tomorrow.', e_not_available: 'Someone has already been chosen.', e_not_allowed: 'That is not possible any more.',
-  e_location: 'We could not get your location. Choose your tehsil instead.', e_location_denied: 'Location is turned off for this app. Choose your tehsil, or allow location in Settings.',
+  e_location: 'We could not find you. Turn on location (GPS) or Wi-Fi and try again, or choose your tehsil below.', e_location_denied: 'Location is not allowed for this app.', e_location_off: 'Location is turned off on this phone. Turn it on and try again, or choose your tehsil below.', e_location_far: 'You seem to be outside Pakistan. Choose your tehsil below.',
+  allowOnPhone: 'Open Settings, allow Location, then try again. Or choose your tehsil below.', allowInBrowser: 'Tap the icon beside the web address, allow Location, then try again. On iPhone, also check Settings, Privacy, Location Services. Or choose your tehsil below.', allowOnComputer: 'Turn on location in your computer’s privacy settings, then try again. Or choose your tehsil below.', openSettings: 'Open Settings', foundYou: 'Found you: {n}',
   photo: 'Photo', video: 'Video', voice: 'Voice message', place: 'Location', play: 'Play', pause: 'Pause', playVideo: 'Play video', openMap: 'Open in Maps',
   addToChat: 'Add a photo, video or location', photoOrVideo: 'Photo or video', shareLocation: 'Send my location', shareLocationSure: 'Send {n} exactly where you are now? Only do this if you are in a public place.',
   recordVoice: 'Record a voice message', recording: 'Recording', dropVoice: 'Delete recording', fileGone: 'deleted after 7 days', filesKept: 'Photos, videos and voice messages are deleted after 7 days.',
-  e_microphone: 'Allow the microphone in Settings to record a voice message.', e_position: 'We could not get your location. Allow location for this app and try again.', e_too_big: 'That video is too big. Choose one under 20 MB.', e_file_type: 'That kind of file cannot be sent.',
+  e_microphone: 'Allow the microphone in Settings to record a voice message.', e_position: 'We could not get your location. Turn on location, allow it for this app and try again.', e_too_big: 'That video is too big. Choose one under 20 MB.', e_file_type: 'That kind of file cannot be sent.',
   aboutYou: 'About you', gender: 'Male or female', male: 'Male', female: 'Female', bornLabel: 'Date of birth', day: 'Day', month: 'Month', year: 'Year',
   detailsPrivate: 'Only you can see your date of birth and this choice. They cannot be changed later, so please check them.', needName: 'Write your name.', needGender: 'Choose male or female.', needBorn: 'Check your date of birth.', e_under_18: 'Dast-e-kher is for people aged 18 or older.',
   status: 'Status', views: 'Views: {n}', forMen: 'For men', forWomen: 'For women', removedOn: 'This post is closed. It is removed on {d}.', reservedNow: 'This is reserved for someone. If that changes, it opens again.',
   managePost: 'Manage this post', gaveOutside: 'I gave it to someone else', gaveOutsideSure: 'Close this post? Everyone who asked will see that it went to someone else. The post is removed after 3 days.', closePost: 'Close post', deletePost: 'Delete post',
   audience: 'Who can see this?', aud_both: 'Everyone', aud_male: 'Men only', aud_female: 'Women only', audienceHint: 'Based on what people chose when they made their account.',
   province: 'Province', district: 'District', tehsil: 'Tehsil', tehsilDistrict: 'Tehsil and district', findTehsil: 'Find your tehsil', findTehsilHint: 'Type a tehsil or district', noTehsil: 'No tehsil with that name. Try another spelling, or clear this and choose from the list.',
-  inDistrict: '{n} district', inTehsil: '{n} tehsil', checkTehsil: 'Check that the tehsil below is right.', needSomething: 'Need something? Post it here',
+  inDistrict: '{n} district', inTehsil: '{n} tehsil', checkTehsil: 'If the tehsil is wrong, change it below.', needSomething: 'Need something? Post it here',
   suspended: 'Your account is suspended', suspendedHint: 'Several people reported it. We are reviewing the reports. If you think this is a mistake, write to us.',
   e_camera: 'Allow the camera in Settings to take a photo.', e_rate: 'Too many tries. Wait a minute and try again.',
 };
@@ -161,18 +162,19 @@ const ur: Record<Key, string> = {
   e_generic: 'کچھ غلط ہو گیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', e_bad_code: 'کوڈ غلط ہے یا اس کی مدت ختم ہو گئی۔', e_bad_password: 'ای میل اور پاس ورڈ آپس میں نہیں ملتے۔',
   e_contact: 'درست معلومات درج کریں۔', e_banned_words: 'اس میں ایسا لفظ ہے جس کی اجازت نہیں۔', e_contact_details: 'فون نمبر اور ای میل نہ لکھیں۔ چیٹ استعمال کریں۔',
   e_too_many_posts: 'آج آپ بہت پوسٹ کر چکے ہیں۔ کل کوشش کریں۔', e_not_available: 'کسی کو پہلے ہی چن لیا گیا ہے۔', e_not_allowed: 'یہ اب ممکن نہیں۔',
-  e_location: 'آپ کا مقام نہیں مل سکا۔ اپنی تحصیل چن لیں۔', e_location_denied: 'اس ایپ کے لیے مقام بند ہے۔ اپنی تحصیل چنیں، یا سیٹنگز میں اجازت دیں۔',
+  e_location: 'آپ کا مقام نہیں مل سکا۔ لوکیشن (GPS) یا وائی فائی آن کر کے دوبارہ کوشش کریں، یا نیچے اپنی تحصیل چنیں۔', e_location_denied: 'اس ایپ کو مقام کی اجازت نہیں ہے۔', e_location_off: 'اس فون پر لوکیشن بند ہے۔ اسے آن کر کے دوبارہ کوشش کریں، یا نیچے اپنی تحصیل چنیں۔', e_location_far: 'لگتا ہے آپ پاکستان سے باہر ہیں۔ نیچے اپنی تحصیل چنیں۔',
+  allowOnPhone: 'سیٹنگز کھول کر لوکیشن کی اجازت دیں، پھر دوبارہ کوشش کریں۔ یا نیچے اپنی تحصیل چنیں۔', allowInBrowser: 'ویب ایڈریس کے ساتھ والے نشان پر ٹیپ کر کے لوکیشن کی اجازت دیں، پھر دوبارہ کوشش کریں۔ آئی فون پر سیٹنگز، پرائیویسی، لوکیشن سروسز بھی دیکھیں۔ یا نیچے اپنی تحصیل چنیں۔', allowOnComputer: 'کمپیوٹر کی پرائیویسی سیٹنگز میں لوکیشن آن کریں، پھر دوبارہ کوشش کریں۔ یا نیچے اپنی تحصیل چنیں۔', openSettings: 'سیٹنگز کھولیں', foundYou: 'آپ کا مقام مل گیا: {n}',
   photo: 'تصویر', video: 'ویڈیو', voice: 'صوتی پیغام', place: 'مقام', play: 'چلائیں', pause: 'روکیں', playVideo: 'ویڈیو چلائیں', openMap: 'نقشے میں کھولیں',
   addToChat: 'تصویر، ویڈیو یا مقام شامل کریں', photoOrVideo: 'تصویر یا ویڈیو', shareLocation: 'میرا مقام بھیجیں', shareLocationSure: '{n} کو اپنا موجودہ درست مقام بھیجیں؟ صرف تب بھیجیں جب آپ کسی عوامی جگہ پر ہوں۔',
   recordVoice: 'صوتی پیغام ریکارڈ کریں', recording: 'ریکارڈنگ', dropVoice: 'ریکارڈنگ حذف کریں', fileGone: '7 دن بعد حذف ہو گیا', filesKept: 'تصاویر، ویڈیوز اور صوتی پیغامات 7 دن بعد حذف ہو جاتے ہیں۔',
-  e_microphone: 'صوتی پیغام کے لیے سیٹنگز میں مائیکروفون کی اجازت دیں۔', e_position: 'آپ کا مقام نہیں مل سکا۔ اس ایپ کو مقام کی اجازت دے کر دوبارہ کوشش کریں۔', e_too_big: 'یہ ویڈیو بہت بڑی ہے۔ 20 ایم بی سے چھوٹی چنیں۔', e_file_type: 'اس قسم کی فائل نہیں بھیجی جا سکتی۔',
+  e_microphone: 'صوتی پیغام کے لیے سیٹنگز میں مائیکروفون کی اجازت دیں۔', e_position: 'آپ کا مقام نہیں مل سکا۔ لوکیشن آن کریں، اس ایپ کو اجازت دیں اور دوبارہ کوشش کریں۔', e_too_big: 'یہ ویڈیو بہت بڑی ہے۔ 20 ایم بی سے چھوٹی چنیں۔', e_file_type: 'اس قسم کی فائل نہیں بھیجی جا سکتی۔',
   aboutYou: 'آپ کے بارے میں', gender: 'مرد یا عورت', male: 'مرد', female: 'عورت', bornLabel: 'تاریخِ پیدائش', day: 'دن', month: 'مہینہ', year: 'سال',
   detailsPrivate: 'آپ کی تاریخِ پیدائش اور یہ انتخاب صرف آپ دیکھ سکتے ہیں۔ یہ بعد میں تبدیل نہیں ہو سکتے، اس لیے اچھی طرح دیکھ لیں۔', needName: 'اپنا نام لکھیں۔', needGender: 'مرد یا عورت چنیں۔', needBorn: 'تاریخِ پیدائش درست کریں۔', e_under_18: 'دستِ خیر 18 سال یا اس سے زیادہ عمر کے لوگوں کے لیے ہے۔',
   status: 'صورتِ حال', views: 'دیکھا گیا: {n}', forMen: 'مردوں کے لیے', forWomen: 'خواتین کے لیے', removedOn: 'یہ پوسٹ بند ہے۔ {d} کو ہٹا دی جائے گی۔', reservedNow: 'یہ چیز کسی کے لیے رکھی گئی ہے۔ فیصلہ بدلا تو دوبارہ کھل جائے گی۔',
   managePost: 'اس پوسٹ کا انتظام', gaveOutside: 'میں نے کسی اور کو دے دی', gaveOutsideSure: 'یہ پوسٹ بند کریں؟ مانگنے والوں کو نظر آئے گا کہ چیز کسی اور کو مل گئی۔ پوسٹ 3 دن بعد ہٹا دی جائے گی۔', closePost: 'پوسٹ بند کریں', deletePost: 'پوسٹ حذف کریں',
   audience: 'یہ کون دیکھ سکتا ہے؟', aud_both: 'سب', aud_male: 'صرف مرد', aud_female: 'صرف خواتین', audienceHint: 'یہ اس پر منحصر ہے جو لوگوں نے اکاؤنٹ بناتے وقت چنا۔',
   province: 'صوبہ', district: 'ضلع', tehsil: 'تحصیل', tehsilDistrict: 'تحصیل اور ضلع', findTehsil: 'اپنی تحصیل تلاش کریں', findTehsilHint: 'تحصیل یا ضلع لکھیں', noTehsil: 'اس نام کی کوئی تحصیل نہیں ملی۔ ہجے بدل کر دیکھیں، یا اسے مٹا کر فہرست سے چنیں۔',
-  inDistrict: 'ضلع {n}', inTehsil: 'تحصیل {n}', checkTehsil: 'دیکھ لیں کہ نیچے تحصیل درست ہے۔', needSomething: 'کچھ چاہیے؟ یہاں پوسٹ کریں',
+  inDistrict: 'ضلع {n}', inTehsil: 'تحصیل {n}', checkTehsil: 'اگر تحصیل غلط ہو تو نیچے سے بدل لیں۔', needSomething: 'کچھ چاہیے؟ یہاں پوسٹ کریں',
   suspended: 'آپ کا اکاؤنٹ معطل ہے', suspendedHint: 'کئی لوگوں نے اس کی شکایت کی ہے۔ ہم شکایات کا جائزہ لے رہے ہیں۔ اگر یہ غلطی ہے تو ہمیں لکھیں۔',
   e_camera: 'تصویر لینے کے لیے سیٹنگز میں کیمرے کی اجازت دیں۔', e_rate: 'بہت زیادہ کوششیں۔ ایک منٹ بعد دوبارہ کریں۔',
 };
@@ -184,7 +186,7 @@ export function translate(lang: Lang, key: Key, vars: Record<string, string | nu
 /** The message to show for an error thrown by the Api. */
 export function errorKey(error: unknown): Key {
   const text = error instanceof Error ? error.message : String(error);
-  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'not_available', 'not_allowed', 'location_denied', 'location', 'camera', 'microphone', 'position', 'too_big', 'file_type', 'under_18'] as const;
+  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'not_available', 'not_allowed', 'location_denied', 'location_off', 'location_far', 'location', 'camera', 'microphone', 'position', 'too_big', 'file_type', 'under_18'] as const;
   const match = known.find((k) => text === k || (k.includes('_') && text.includes(k)));
   if (match) return `e_${match}`;
   return /rate limit|too_many|security purposes/i.test(text) ? 'e_rate' : 'e_generic';

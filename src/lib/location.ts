@@ -6,29 +6,65 @@ import type { Place } from './types';
 
 const round = (n: number) => Math.round(n * 100) / 100; // about 1 km
 
-/** Fails with the "choose your tehsil instead" message if the work fails or takes too long. */
+type Spot = { latitude: number; longitude: number };
+const MINUTE = 60_000;
+
+/** Fails when the work fails or takes too long. */
 function within<R>(ms: number, work: Promise<R>): Promise<R> {
   return new Promise((resolve, reject) => {
-    const fail = () => reject(new Error('location'));
-    setTimeout(fail, ms);
-    work.then(resolve, fail);
+    const timer = setTimeout(() => reject(new Error('location')), ms);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
   });
 }
 
-async function locate(accuracy: Location.Accuracy) {
-  // On a computer this call can wait for ever when the system has no location service. On a phone it
-  // waits for the person to answer the question, so there it gets no time limit.
-  const asking = Location.requestForegroundPermissionsAsync();
-  const permission = await (Platform.OS === 'web' ? within(20_000, asking) : asking);
-  if (!permission.granted) throw new Error('location_denied');
-  const position = await within(15_000, Location.getCurrentPositionAsync({ accuracy }));
-  return position.coords;
+/** The first try that gives a position. A refusal ends it at once, because trying again cannot help. */
+async function firstOf(tries: (() => Promise<Spot | null>)[]): Promise<Spot> {
+  for (const attempt of tries) {
+    const spot = await attempt().catch((e: unknown) => {
+      if (e instanceof Error && e.message === 'location_denied') throw e;
+      return null;
+    });
+    if (spot) return spot;
+  }
+  throw new Error('location');
 }
+
+/** Browsers and the Windows and Mac app. The browser's own time limit starts only after the person has answered its question. */
+async function locateOnWeb(exact: boolean): Promise<Spot> {
+  if (!navigator.geolocation) throw new Error('location');
+  const state = await navigator.permissions?.query({ name: 'geolocation' }).then((p) => p.state, () => 'prompt');
+  if (state === 'denied') throw new Error('location_denied');
+  const ask = (enableHighAccuracy: boolean, timeout: number) => () => new Promise<Spot>((resolve, reject) =>
+    navigator.geolocation.getCurrentPosition(
+      (found) => resolve(found.coords),
+      (e) => reject(new Error(e.code === e.PERMISSION_DENIED ? 'location_denied' : 'location')),
+      { enableHighAccuracy, timeout, maximumAge: exact ? 0 : 10 * MINUTE },
+    ));
+  // The outer limit is for computers that never answer at all.
+  return within(state === 'granted' ? 45_000 : 3 * MINUTE, firstOf(exact ? [ask(true, 25_000)] : [ask(false, 12_000), ask(true, 25_000)]));
+}
+
+/** Phones. The questions to the person have no time limit; only the search has. */
+async function locateOnPhone(exact: boolean): Promise<Spot> {
+  if (!(await Location.requestForegroundPermissionsAsync()).granted) throw new Error('location_denied');
+  if (Platform.OS === 'android') await Location.enableNetworkProviderAsync().catch(() => {}); // offers to turn location on
+  if (!(await Location.hasServicesEnabledAsync())) throw new Error('location_off');
+  const now = (accuracy: Location.Accuracy, ms: number) => () =>
+    within(ms, Location.getCurrentPositionAsync({ accuracy, mayShowUserSettingsDialog: false })).then((p) => p.coords);
+  const recent = (maxAge: number, requiredAccuracy: number) => () =>
+    within(5_000, Location.getLastKnownPositionAsync({ maxAge, requiredAccuracy })).then((p) => p?.coords ?? null);
+  const { Balanced, High } = Location.Accuracy;
+  return firstOf(exact
+    ? [now(High, 25_000), recent(2 * MINUTE, 150)]
+    : [recent(10 * MINUTE, 3_000), now(Balanced, 12_000), now(High, 25_000), recent(24 * 60 * MINUTE, 10_000)]);
+}
+
+const locate = (exact: boolean) => (Platform.OS === 'web' ? locateOnWeb(exact) : locateOnPhone(exact));
 
 /** The exact position, for sending in a chat. Call it only after the person has agreed. */
 export async function exactPosition(): Promise<{ lat: number; lng: number }> {
   try {
-    const { latitude, longitude } = await locate(Location.Accuracy.High);
+    const { latitude, longitude } = await locate(true);
     return { lat: latitude, lng: longitude };
   } catch {
     throw new Error('position');
@@ -37,11 +73,11 @@ export async function exactPosition(): Promise<{ lat: number; lng: number }> {
 
 /** Asks for permission, then returns a rough position and the closest tehsil. The exact position never leaves this function. */
 export async function findMe(lang: Lang): Promise<Place> {
-  const coords = await locate(Location.Accuracy.Balanced);
+  const coords = await locate(false);
   const lat = round(coords.latitude);
   const lng = round(coords.longitude);
   const near = nearestTehsil(lat, lng);
-  if (!near) throw new Error('location');
+  if (!near) throw new Error('location_far');
   const place = { ...toPlace(near.district, near.tehsil, lang), lat, lng };
   return { ...place, area: (await nameArea(lat, lng)) || place.area };
 }
@@ -49,9 +85,9 @@ export async function findMe(lang: Lang): Promise<Place> {
 async function nameArea(lat: number, lng: number): Promise<string> {
   if (Platform.OS === 'web') return '';
   try {
-    const [a] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng });
+    const [a] = await within(5_000, Location.reverseGeocodeAsync({ latitude: lat, longitude: lng }));
     return [...new Set([a?.district, a?.city].filter(Boolean))].join(', ').slice(0, 80);
   } catch {
-    return ''; // no address service on this phone
+    return ''; // no address service on this phone, or it is too slow
   }
 }

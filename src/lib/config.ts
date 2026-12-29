@@ -22,6 +22,6 @@ export const DOWNLOADS = downloads ? {
   version: `${downloads}/version.txt`,
 } : null;
 
-const inBrowser = Platform.OS === 'web' && !desktop && typeof window !== 'undefined';
+export const inBrowser = Platform.OS === 'web' && !desktop && typeof window !== 'undefined';
 /** The address to share. In the browser it is simply the website the person is on. */
 export const SITE_URL = inBrowser ? window.location.origin : process.env.EXPO_PUBLIC_SITE_URL?.replace(/\/+$/, '');
