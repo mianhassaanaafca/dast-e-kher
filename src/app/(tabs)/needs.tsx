@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { Filters, PlaceBar, useFilters, useWhere } from '../../components/nearby';
+import { DeleteButton, useDeletePost } from '../../components/delete-post';
 import { ReportButton } from '../../components/report-button';
 import { Button, C, Empty, Loading, T, styles } from '../../components/ui';
-import { confirm, useApp, useLoad } from '../../lib/app';
+import { useApp, useLoad } from '../../lib/app';
 
 export default function Needs() {
   const { api, t, me, place, needAccount, attempt } = useApp();
@@ -15,8 +16,9 @@ export default function Needs() {
   const offer = (id: string) => needAccount() && attempt(async () => {
     router.push(`/chat/${await api.offer(id)}`);
   });
+  const deletePost = useDeletePost();
   const remove = async (id: string) => {
-    if (await confirm(t('deleteNeedSure'), t('remove'), t('cancel'))) await attempt(() => api.deleteNeed(id)).then(reload);
+    if (await deletePost('need', id)) await reload();
   };
 
   return (
@@ -40,13 +42,11 @@ export default function Needs() {
           <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: C.line }}>
             <View style={styles.row}>
               <T size="lead" bold style={{ flex: 1 }}>{n.title}</T>
-              {n.userId !== me?.id && <ReportButton kind="need" id={n.id} user={n.userId} name={n.userName} />}
+              {n.userId === me?.id ? <DeleteButton title={n.title} onPress={() => remove(n.id)} /> : <ReportButton kind="need" id={n.id} user={n.userId} name={n.userName} />}
             </View>
             {!!n.description && <T>{n.description}</T>}
             <T size="small" color={C.muted}>{[n.userName, where(n)].join(' · ')}</T>
-            {n.userId === me?.id
-              ? <Button kind="danger" label={t('remove')} onPress={() => remove(n.id)} style={{ alignSelf: 'flex-start' }} />
-              : <Button kind="outline" icon="chatbubbles-outline" label={t('offer')} onPress={() => offer(n.id)} style={{ alignSelf: 'flex-start' }} />}
+            {n.userId !== me?.id && <Button kind="outline" icon="chatbubbles-outline" label={t('offer')} onPress={() => offer(n.id)} style={{ alignSelf: 'flex-start' }} />}
           </View>
         )}
       />

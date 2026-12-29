@@ -7,7 +7,7 @@ import { Platform } from 'react-native';
 import { desktop } from './desktop';
 import { hideLocation } from './hide-location';
 import { CHAT_TYPES, MAX_FILE_BYTES } from './media';
-import type { Api, Ask, Category, Contact, ItemQuery, Me, Message } from './types';
+import type { Api, Ask, Category, Contact, ItemQuery, Me, Message, MyNeed } from './types';
 
 type Row = Record<string, any>;
 type Reply = PromiseLike<{ data: any; error: { message: string } | null }>;
@@ -202,6 +202,7 @@ export function createSupabaseApi(url: string, key: string): Api {
     },
     async deleteItem(id) {
       const deleted = await rows(db.from('items').delete().eq('id', id).select('photos'));
+      if (!deleted.length) throw new Error('not_deleted'); // the database skips rows it may not delete without an error
       await removePhotos(deleted.flatMap((r) => r.photos)).catch(() => {});
     },
     viewItem: (id) => run(db.rpc('view_item', { item: id })),
@@ -238,7 +239,11 @@ export function createSupabaseApi(url: string, key: string): Api {
       await run(db.from('needs').insert({ ...need, ...place }));
     },
     async deleteNeed(id) {
-      await run(db.from('needs').delete().eq('id', id));
+      const deleted = await rows(db.from('needs').delete().eq('id', id).select('id'));
+      if (!deleted.length) throw new Error('not_deleted');
+    },
+    async myNeeds() {
+      return await rows(db.from('needs').select('id, title, category').eq('user_id', await uid()).order('created_at', { ascending: false })) as MyNeed[];
     },
     offer: (needId) => run<string>(db.rpc('offer_need', { need: needId })),
 

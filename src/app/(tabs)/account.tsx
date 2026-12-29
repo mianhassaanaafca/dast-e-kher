@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { DeleteButton, useDeletePost } from '../../components/delete-post';
 import { Avatar, Button, C, Icon, Photo, STATUS_TONE, T, Tag, styles, type IconName } from '../../components/ui';
 import { confirm, useApp, useLoad } from '../../lib/app';
 import { SIGN_IN, SITE_URL, SUPPORT_EMAIL } from '../../lib/config';
@@ -11,11 +12,19 @@ export default function Account() {
   const { api, me, t, lang, setLang, place, attempt, notify } = useApp();
   const inset = useSafeAreaInsets();
   const updateReady = useUpdateAvailable();
-  const { data } = useLoad(
-    async () => (me ? { items: await api.myItems(), asks: await api.myAsks() } : { items: [], asks: [] }),
+  const { data, reload } = useLoad(
+    async () => {
+      if (!me) return { items: [], needs: [], asks: [] };
+      const [items, needs, asks] = await Promise.all([api.myItems(), api.myNeeds(), api.myAsks()]);
+      return { items, needs, asks };
+    },
     [me?.id],
   );
 
+  const deletePost = useDeletePost();
+  const removePost = async (kind: 'item' | 'need', id: string) => {
+    if (await deletePost(kind, id)) await reload();
+  };
   const remove = async () => {
     if (!(await confirm(t('deleteSure'), t('deleteAccount'), t('cancel')))) return;
     if (await attempt(() => api.deleteAccount())) notify(t('deleted'));
@@ -57,13 +66,21 @@ export default function Account() {
         <>
           <Group title={t('myItems')}>
             {data?.items.map((i) => (
-              <Post key={i.id} id={i.id} title={i.title} photo={i.photos[0]} category={i.category}>
+              <Post key={i.id} id={i.id} title={i.title} photo={i.photos[0]} category={i.category} remove={() => removePost('item', i.id)}>
                 <Tag label={t(i.status)} tone={STATUS_TONE[i.status]} />
                 <Tag icon="eye-outline" label={t('views', { n: i.views })} />
                 {i.status === 'available' && i.asks > 0 && <Tag label={t('requests', { n: i.asks })} tone="ok" />}
               </Post>
             ))}
             {data?.items.length === 0 && <T color={C.muted} style={{ padding: 16 }}>{t('nothingYet')}</T>}
+          </Group>
+          <Group title={t('myNeeds')}>
+            {data?.needs.map((n) => (
+              <Post key={n.id} title={n.title} category={n.category} remove={() => removePost('need', n.id)}>
+                <Tag label={t(n.category)} />
+              </Post>
+            ))}
+            {data?.needs.length === 0 && <T color={C.muted} style={{ padding: 16 }}>{t('nothingYet')}</T>}
           </Group>
           <Group title={t('myAsks')}>
             {data?.asks.map((a) => (
@@ -132,14 +149,17 @@ function Row({ icon, label, value, action, to, onPress, ltr }: { icon: IconName;
   );
 }
 
-function Post({ id, title, photo, category, children }: { id: string; title: string; photo?: string; category: Category; children: React.ReactNode }) {
+function Post({ id, title, photo, category, remove, children }: { id?: string; title: string; photo?: string; category: Category; remove?(): unknown; children: React.ReactNode }) {
   return (
-    <Pressable role="link" accessibilityLabel={title} onPress={() => router.push(`/item/${id}`)} style={({ pressed }) => [styles.row, { paddingHorizontal: 16, paddingVertical: 10, borderTopWidth: 1, borderTopColor: C.line }, pressed && { backgroundColor: C.surface }]}>
+    <View style={[styles.row, { paddingEnd: 16, borderTopWidth: 1, borderTopColor: C.line }]}>
+    <Pressable role={id ? 'link' : undefined} disabled={!id} accessibilityLabel={id && title} onPress={() => router.push(`/item/${id}`)} style={({ pressed }) => [styles.row, { flex: 1, paddingStart: 16, paddingVertical: 10 }, pressed && { backgroundColor: C.surface }]}>
       <Photo uri={photo} category={category} label={title} iconSize={24} style={{ width: 56, height: 56, borderRadius: 8 }} />
       <View style={{ flex: 1, gap: 4 }}>
         <T bold lines={1}>{title}</T>
         <View style={styles.wrap}>{children}</View>
       </View>
     </Pressable>
+    {remove && <DeleteButton title={title} onPress={remove} />}
+    </View>
   );
 }

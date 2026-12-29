@@ -3,6 +3,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ConfirmBox } from '../components/confirm-box';
 import { C, T } from '../components/ui';
 import { AppProvider, canEnter, useApp } from '../lib/app';
 import { useUpdateChecks } from '../lib/update';
@@ -35,6 +36,7 @@ function Shell() {
           {MEMBERS_ONLY.map((name) => <Stack.Screen key={name} name={name} />)}
         </Stack.Protected>
       </Stack>
+      <ConfirmBox />
       {toast && (
         <View role="alert" style={{ position: 'absolute', start: 16, end: 16, bottom: inset.bottom + 84, alignItems: 'center', pointerEvents: 'none' }}>
           <View style={{ backgroundColor: C.ink, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12, maxWidth: 480 }}>

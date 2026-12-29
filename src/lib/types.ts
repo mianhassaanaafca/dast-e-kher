@@ -39,6 +39,7 @@ export type Item = {
 };
 export type NearbyItem = Pick<Item, 'id' | 'title' | 'category' | 'photos' | 'area' | 'district' | 'tehsil' | 'status' | 'createdAt'> & { distanceKm: number };
 export type MyItem = Pick<Item, 'id' | 'title' | 'category' | 'photos' | 'status' | 'views'> & { asks: number };
+export type MyNeed = Pick<Need, 'id' | 'title' | 'category'>;
 
 export type Need = {
   id: string;
@@ -118,6 +119,7 @@ export interface Api {
   needs(query: Pick<ItemQuery, 'place' | 'within' | 'category'>): Promise<Need[]>;
   addNeed(input: NewNeed): Promise<void>;
   deleteNeed(id: string): Promise<void>;
+  myNeeds(): Promise<MyNeed[]>;
   offer(needId: string): Promise<string>;
 
   chats(): Promise<Chat[]>;

@@ -50,6 +50,7 @@ const en = {
   nameHint: 'Other people see only this name.', name: 'Name', continue: 'Continue',
 
   profile: 'Profile', private: 'Private. Only you can see this.', add: 'Add', change: 'Change', notAdded: 'Not added', publicName: 'Other people see only your name. Your phone and email stay private.',
+  myNeeds: 'Things I need', postDeleted: 'Your post is deleted.',
   myItems: 'Things I’m giving', myAsks: 'Things I asked for', nothingYet: 'Nothing yet', pending: 'Waiting', chosen: 'Chosen for you', declined: 'Not this time',
   settings: 'Settings', location: 'Location', language: 'Language', blockedPeople: 'Blocked people', noBlocked: 'You have not blocked anyone.', unblock: 'Unblock',
   privacy: 'Privacy policy', terms: 'Terms of use', help: 'Contact support', signOut: 'Sign out', deleteAccount: 'Delete account',
@@ -144,6 +145,7 @@ const ur: Record<Key, string> = {
   nameHint: 'دوسرے لوگ صرف یہی نام دیکھتے ہیں۔', name: 'نام', continue: 'جاری رکھیں',
 
   profile: 'پروفائل', private: 'نجی۔ صرف آپ دیکھ سکتے ہیں۔', add: 'شامل کریں', change: 'تبدیل کریں', notAdded: 'شامل نہیں', publicName: 'دوسرے لوگ صرف آپ کا نام دیکھتے ہیں۔ آپ کا فون اور ای میل نجی رہتے ہیں۔',
+  myNeeds: 'میری ضرورت کی پوسٹس', postDeleted: 'آپ کی پوسٹ حذف ہو گئی۔',
   myItems: 'میری دی ہوئی چیزیں', myAsks: 'میری مانگی ہوئی چیزیں', nothingYet: 'ابھی کچھ نہیں', pending: 'انتظار', chosen: 'آپ کے لیے چنی گئی', declined: 'اس بار نہیں',
   settings: 'ترتیبات', location: 'مقام', language: 'زبان', blockedPeople: 'بلاک کیے گئے لوگ', noBlocked: 'آپ نے کسی کو بلاک نہیں کیا۔', unblock: 'بلاک ختم کریں',
   privacy: 'رازداری کی پالیسی', terms: 'استعمال کی شرائط', help: 'مدد کے لیے رابطہ', signOut: 'سائن آؤٹ', deleteAccount: 'اکاؤنٹ حذف کریں',

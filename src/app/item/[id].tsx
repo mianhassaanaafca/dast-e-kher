@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { Avatar, Button, C, Empty, Field, Loading, Notice, Photo, Screen, T, Tag, styles } from '../../components/ui';
+import { DeleteButton, useDeletePost } from '../../components/delete-post';
 import { whereLine } from '../../components/place';
 import { ReportButton } from '../../components/report-button';
 import { Steps } from '../../components/steps';
@@ -26,6 +27,11 @@ export default function ItemScreen() {
     };
   }, [id, me?.id]);
 
+  const deletePost = useDeletePost();
+  const remove = async () => {
+    if (await deletePost('item', id)) router.replace('/account');
+  };
+
   if (!data) return <Screen title=""><Loading failed={failed} retry={reload} /></Screen>;
   const { item, mine, asks, myAsk, chatId } = data;
   if (!item) return <Screen title=""><Empty icon="gift-outline" title={t('gone')} /></Screen>;
@@ -33,7 +39,7 @@ export default function ItemScreen() {
   return (
     <Screen
       title={item.title}
-      right={!mine && <ReportButton kind="item" id={id} user={item.owner} name={item.ownerName} />}>
+      right={mine ? <DeleteButton title={item.title} onPress={remove} /> : <ReportButton kind="item" id={id} user={item.owner} name={item.ownerName} />}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {(item.photos.length ? item.photos : [undefined]).map((uri, i) => (
           <Photo key={uri ?? i} uri={uri} category={item.category} label={item.title} iconSize={80} style={{ width: 300, height: 300, borderRadius: 14 }} />
@@ -54,7 +60,7 @@ export default function ItemScreen() {
         {!!item.description && <T>{item.description}</T>}
       </View>
 
-      {mine ? <Manage item={item} asks={asks} reload={reload} /> : (
+      {mine ? <Manage item={item} asks={asks} reload={reload} remove={remove} /> : (
         <>
           <View style={styles.row}>
             <Avatar name={item.ownerName} />
@@ -99,7 +105,7 @@ function AskBox({ item, ask, chatId, reload }: { item: Item; ask: Ask | null; ch
   );
 }
 
-function Manage({ item, asks, reload }: { item: Item; asks: Ask[]; reload(): unknown }) {
+function Manage({ item, asks, reload, remove }: { item: Item; asks: Ask[]; reload(): unknown; remove(): unknown }) {
   const { api, t, attempt } = useApp();
   const act = async (question: string, yes: string, action: () => Promise<unknown>) => {
     if (await confirm(question, yes, t('cancel'))) await attempt(action).then(reload);
@@ -134,10 +140,7 @@ function Manage({ item, asks, reload }: { item: Item; asks: Ask[]; reload(): unk
       )}
       <T size="lead" bold heading style={{ marginTop: 8 }}>{t('managePost')}</T>
       {(open || item.status === 'reserved') && <Button kind="outline" icon="checkmark-done" label={t('gaveOutside')} onPress={() => act(t('gaveOutsideSure'), t('closePost'), () => api.closeItem(item.id))} />}
-      <Button kind="danger" icon="trash-outline" label={t('deletePost')} onPress={() => act(t('deleteItemSure'), t('remove'), async () => {
-        await api.deleteItem(item.id);
-        router.replace('/account');
-      })} />
+      <Button kind="danger" icon="trash-outline" label={t('deletePost')} onPress={remove} />
     </View>
   );
 }

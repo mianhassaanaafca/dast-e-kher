@@ -116,8 +116,16 @@ export function useLoad<R>(load: () => Promise<R>, deps: unknown[]) {
   return { ...state, reload };
 }
 
+export type Question = { message: string; yes: string; no: string; answer(yes: boolean): void };
+let show: ((question: Question) => void) | undefined;
+/** The box that shows questions on the web, see components/confirm-box. */
+export function onQuestion(cb: (question: Question) => void) {
+  show = cb;
+  return () => void (show = undefined);
+}
+
 export function confirm(message: string, yes: string, no: string): Promise<boolean> {
-  if (Platform.OS === 'web') return Promise.resolve(window.confirm(message));
+  if (Platform.OS === 'web') return new Promise((answer) => (show ? show({ message, yes, no, answer }) : answer(false)));
   return new Promise((resolve) =>
     Alert.alert(message, undefined, [
       { text: no, style: 'cancel', onPress: () => resolve(false) },

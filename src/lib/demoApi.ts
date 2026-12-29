@@ -182,6 +182,9 @@ export function createDemoApi(): Api {
     async deleteNeed(id) {
       needs = needs.filter((n) => n.id !== id);
     },
+    async myNeeds() {
+      return needs.filter((n) => n.userId === ME);
+    },
     async offer(needId) {
       const need = find(needs, needId);
       return openChat(need.title, need.userId, null);
