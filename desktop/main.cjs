@@ -68,6 +68,11 @@ else {
       allow(process.platform !== 'darwin' || (await systemPreferences.askForMediaAccess('microphone')));
     });
 
+    // The map's owner asks every app to say who it is.
+    session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*'] }, ({ requestHeaders }, send) => {
+      send({ requestHeaders: { ...requestHeaders, 'User-Agent': 'Dast-e-kher/1.0 (+https://dastekher.pages.dev)' } });
+    });
+
     ipcMain.handle('sign-in', (_event, url) => {
       if (typeof url !== 'string' || !url.startsWith('https://')) return null;
       finishSignIn?.(null);

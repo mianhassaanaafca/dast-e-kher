@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
+import { MapPicker } from '../components/map';
 import { TehsilPicker } from '../components/place';
 import { Button, C, Field, Icon, Screen, T, styles } from '../components/ui';
 import { useApp } from '../lib/app';
@@ -13,11 +14,14 @@ import type { Place } from '../lib/types';
 export default function LocationScreen() {
   const { t, lang, setLang, place, setPlace } = useApp();
   const [draft, setDraft] = useState<Place | null>(place);
-  const [located, setLocated] = useState(0); // how many times the position was found
+  const [located, setLocated] = useState(0); // how many times a position was found or chosen on the map
+  const [mapOpen, setMapOpen] = useState(false);
+  const [byMap, setByMap] = useState(false); // chosen on the map, not found
   const [search, setSearch] = useState<Key | 'busy' | null>(null); // looking, or what went wrong
 
   const find = async () => {
     setSearch('busy');
+    setByMap(false);
     try {
       setDraft(await findMe(lang));
       setLocated((n) => n + 1);
@@ -26,6 +30,13 @@ export default function LocationScreen() {
       if (__DEV__) console.warn(e);
       setSearch(errorKey(e));
     }
+  };
+  const pickOnMap = (chosen: Place) => {
+    setDraft(chosen);
+    setLocated((n) => n + 1);
+    setSearch(null);
+    setByMap(true);
+    setMapOpen(false);
   };
   const save = () => {
     setPlace({ ...draft!, area: draft!.area.trim() });
@@ -51,6 +62,8 @@ export default function LocationScreen() {
         <T color={C.muted}>{t('whereHint')}</T>
       </View>
       <Button kind="outline" icon="navigate" label={t('useLocation')} onPress={find} />
+      <Button kind="outline" icon="map" label={t('chooseOnMap')} disabled={search === 'busy'} onPress={() => setMapOpen(true)} />
+      {mapOpen && <MapPicker start={draft} onPick={pickOnMap} onClose={() => setMapOpen(false)} />}
       {search === 'busy' ? (
         <T color={C.muted} center>{t('finding')}</T>
       ) : search ? (
@@ -63,7 +76,7 @@ export default function LocationScreen() {
         <View role="status" style={{ gap: 2, padding: 14, borderRadius: 12, backgroundColor: C.surface }}>
           <View style={[styles.row, { gap: 8 }]}>
             <Icon name="checkmark-circle" color={C.primary} />
-            <T bold style={{ flexShrink: 1 }}>{t('foundYou', { n: fullName(draft.district, draft.tehsil, lang) })}</T>
+            <T bold style={{ flexShrink: 1 }}>{t(byMap ? 'placeChosen' : 'foundYou', { n: fullName(draft.district, draft.tehsil, lang) })}</T>
           </View>
           <T size="small" color={C.muted}>{t('checkTehsil')}</T>
         </View>

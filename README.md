@@ -81,7 +81,9 @@ People install each new version themselves. For a new version, change the code o
 - **Android**: phones ask for permission to install from the browser. Google is starting to require that developers verify their identity even for apps shared outside the Play Store, worldwide from 2027. See developer.android.com/developer-verification.
 - **Windows and Mac**: without paid certificates Windows shows a SmartScreen warning, and Macs block the first start until the person allows it.
 
-To make only the Windows installer on this computer, run `npm run desktop:build` with `RELEASE=1`, in a short folder path such as `C:\dev\dast-e-kher`. "Use my location" uses the Windows location service. In testing it sometimes did not answer the first time; the app then asks people to choose a city.
+To make only the Windows installer on this computer, run `npm run desktop:build` with `RELEASE=1`, in a short folder path such as `C:\dev\dast-e-kher`. "Use my location" uses the Windows location service. In testing it sometimes did not answer the first time; the app then asks people to choose their place on the map.
+
+The map pictures come from OpenStreetMap, which is free for light use. If the app becomes very busy, switch `src/lib/map.ts` to a paid map service.
 
 The stores remain possible later: use `eas.json` with `--profile production`, and `store/listing.md`.
 

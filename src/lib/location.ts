@@ -71,15 +71,20 @@ export async function exactPosition(): Promise<{ lat: number; lng: number }> {
   }
 }
 
+/** The closest tehsil, with a rough position. Null outside Pakistan. */
+export function placeAt(latitude: number, longitude: number, lang: Lang): Place | null {
+  const lat = round(latitude);
+  const lng = round(longitude);
+  const near = nearestTehsil(lat, lng);
+  return near && { ...toPlace(near.district, near.tehsil, lang), lat, lng };
+}
+
 /** Asks for permission, then returns a rough position and the closest tehsil. The exact position never leaves this function. */
 export async function findMe(lang: Lang): Promise<Place> {
   const coords = await locate(false);
-  const lat = round(coords.latitude);
-  const lng = round(coords.longitude);
-  const near = nearestTehsil(lat, lng);
-  if (!near) throw new Error('location_far');
-  const place = { ...toPlace(near.district, near.tehsil, lang), lat, lng };
-  return { ...place, area: (await nameArea(lat, lng)) || place.area };
+  const place = placeAt(coords.latitude, coords.longitude, lang);
+  if (!place) throw new Error('location_far');
+  return { ...place, area: (await nameArea(place.lat, place.lng)) || place.area };
 }
 
 async function nameArea(lat: number, lng: number): Promise<string> {
