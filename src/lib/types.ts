@@ -56,7 +56,7 @@ export type Need = {
 };
 
 export type Ask = { id: string; userId: string; userName: string; note: string; status: 'pending' | 'chosen' | 'declined' };
-export type MyAsk = { id: string; itemId: string; title: string; category: Category; photos: string[]; status: Ask['status'] };
+export type MyAsk = { id: string; itemId: string; title: string; category: Category; photos: string[]; status: Ask['status']; itemStatus: Item['status'] };
 
 export type Chat = { id: string; itemId: string | null; title: string; otherId: string; otherName: string; lastBody: string | null; lastKind: MessageKind | null; lastAt: string; unread: boolean };
 export type MessageKind = 'text' | 'photo' | 'video' | 'voice' | 'location';
@@ -105,6 +105,8 @@ export interface Api {
 
   myAskFor(itemId: string): Promise<Ask | null>;
   ask(itemId: string, note: string): Promise<void>;
+  /** Takes back my request. If I was chosen, the item opens again for others. */
+  cancelAsk(askId: string): Promise<void>;
   asksFor(itemId: string): Promise<Ask[]>;
   myAsks(): Promise<MyAsk[]>;
   /** Talk to someone who asked, before deciding. Returns the chat's id. */

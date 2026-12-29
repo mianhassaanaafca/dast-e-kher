@@ -50,6 +50,8 @@ const en = {
   nameHint: 'Other people see only this name.', name: 'Name', continue: 'Continue',
 
   profile: 'Profile', private: 'Private. Only you can see this.', add: 'Add', change: 'Change', notAdded: 'Not added', publicName: 'Other people see only your name. Your phone and email stay private.',
+  cancelAsk: 'Cancel request', keepAsk: 'Keep request', askCancelled: 'Your request is cancelled.',
+  cancelAskSure: 'Cancel your request for this item?', cancelChosenSure: 'You were chosen for this item. If you cancel, it opens again for other people.',
   myNeeds: 'Things I need', postDeleted: 'Your post is deleted.',
   myItems: 'Things I’m giving', myAsks: 'Things I asked for', nothingYet: 'Nothing yet', pending: 'Waiting', chosen: 'Chosen for you', declined: 'Not this time',
   settings: 'Settings', location: 'Location', language: 'Language', blockedPeople: 'Blocked people', noBlocked: 'You have not blocked anyone.', unblock: 'Unblock',
@@ -145,6 +147,8 @@ const ur: Record<Key, string> = {
   nameHint: 'دوسرے لوگ صرف یہی نام دیکھتے ہیں۔', name: 'نام', continue: 'جاری رکھیں',
 
   profile: 'پروفائل', private: 'نجی۔ صرف آپ دیکھ سکتے ہیں۔', add: 'شامل کریں', change: 'تبدیل کریں', notAdded: 'شامل نہیں', publicName: 'دوسرے لوگ صرف آپ کا نام دیکھتے ہیں۔ آپ کا فون اور ای میل نجی رہتے ہیں۔',
+  cancelAsk: 'درخواست منسوخ کریں', keepAsk: 'درخواست رہنے دیں', askCancelled: 'آپ کی درخواست منسوخ ہو گئی۔',
+  cancelAskSure: 'اس چیز کے لیے اپنی درخواست منسوخ کریں؟', cancelChosenSure: 'یہ چیز آپ کے لیے چنی گئی ہے۔ منسوخ کرنے پر یہ دوسروں کے لیے دوبارہ کھل جائے گی۔',
   myNeeds: 'میری ضرورت کی پوسٹس', postDeleted: 'آپ کی پوسٹ حذف ہو گئی۔',
   myItems: 'میری دی ہوئی چیزیں', myAsks: 'میری مانگی ہوئی چیزیں', nothingYet: 'ابھی کچھ نہیں', pending: 'انتظار', chosen: 'آپ کے لیے چنی گئی', declined: 'اس بار نہیں',
   settings: 'ترتیبات', location: 'مقام', language: 'زبان', blockedPeople: 'بلاک کیے گئے لوگ', noBlocked: 'آپ نے کسی کو بلاک نہیں کیا۔', unblock: 'بلاک ختم کریں',

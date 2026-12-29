@@ -141,11 +141,16 @@ export function createDemoApi(): Api {
     async ask(itemId, note) {
       asks.push({ id: newId(), itemId, userId: ME, userName: nameOf(ME), note, status: 'pending' });
     },
+    async cancelAsk(askId) {
+      const ask = find(asks, askId);
+      if (ask.status === 'chosen') find(items, ask.itemId).status = 'available';
+      asks = asks.filter((a) => a !== ask);
+    },
     async asksFor(itemId) {
       return asks.filter((a) => a.itemId === itemId);
     },
     async myAsks() {
-      return asks.filter((a) => a.userId === ME).map((a) => ({ ...find(items, a.itemId), id: a.id, itemId: a.itemId, status: a.status }));
+      return asks.filter((a) => a.userId === ME).map((a) => ({ ...find(items, a.itemId), id: a.id, itemId: a.itemId, status: a.status, itemStatus: find(items, a.itemId).status }));
     },
     async chatWith(askId) {
       const ask = find(asks, askId);

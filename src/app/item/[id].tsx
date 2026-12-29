@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
 import { Avatar, Button, C, Empty, Field, Loading, Notice, Photo, Screen, T, Tag, styles } from '../../components/ui';
-import { DeleteButton, useDeletePost } from '../../components/delete-post';
+import { DeleteButton, useCancelAsk, useDeletePost } from '../../components/delete-post';
 import { whereLine } from '../../components/place';
 import { ReportButton } from '../../components/report-button';
 import { Steps } from '../../components/steps';
@@ -82,12 +82,14 @@ function AskBox({ item, ask, chatId, reload }: { item: Item; ask: Ask | null; ch
   const { api, t, needAccount, attempt, notify } = useApp();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
+  const cancelAsk = useCancelAsk();
   if (ask) {
     const text = ask.status === 'chosen' ? t('chosenYou') : ask.status === 'declined' ? t('notChosen') : t('asked');
     return (
       <View style={{ gap: 12 }}>
         <T bold>{text}</T>
         {chatId && <Button label={t('chat')} icon="chatbubbles" onPress={() => router.push(`/chat/${chatId}`)} />}
+        {ask.status !== 'declined' && item.status !== 'given' && <Button kind="danger" icon="close-circle-outline" label={t('cancelAsk')} onPress={async () => { if (await cancelAsk(ask)) await reload(); }} />}
       </View>
     );
   }

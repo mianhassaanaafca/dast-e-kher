@@ -130,6 +130,36 @@ test('open, reserved, given; reserved posts stay in the list and closed ones lea
   await assert.rejects(as(amna, 'select public.close_item($1)', [it.id]), /not_allowed/);
 });
 
+test('a request can be cancelled by the person who asked, and only while it is open', async () => {
+  const it = await post(amna, { title: 'Red bucket' });
+  const ask = async (who) => (await as(who, `insert into public.requests (item_id, note) values ($1, 'for water') returning id`, [it.id]))[0].id;
+  const cancel = (who, id) => as(who, 'select public.cancel_request($1)', [id]);
+  const left = async () => (await db.query('select user_id from public.requests where item_id = $1 order by 1', [it.id])).rows.map((r) => r.user_id);
+  const status = async () => (await db.query('select status from public.items where id = $1', [it.id])).rows[0].status;
+  const one = await ask(bano);
+  await ask(danish);
+  for (const who of [danish, amna]) await assert.rejects(cancel(who, one), /not_allowed/);
+  await assert.rejects(cancel(null, one), /permission denied/);
+  await cancel(bano, one);
+  assert.deepEqual(await left(), [danish]);
+  await assert.rejects(cancel(bano, one), /not_allowed/);
+  const again = await ask(bano); // may ask again after changing their mind
+  await as(amna, 'select public.choose_request($1)', [again]);
+  assert.equal(await status(), 'reserved');
+  await cancel(bano, again); // chosen, then not needed: the item opens again
+  assert.equal(await status(), 'available');
+  const third = await ask(bano);
+  await as(amna, 'select public.choose_request($1)', [third]);
+  await as(amna, 'select public.reopen_item($1)', [it.id]);
+  await assert.rejects(cancel(bano, third), /not_available/); // declined stays declined
+  const [d] = (await db.query('select id from public.requests where item_id = $1 and user_id = $2', [it.id, danish])).rows;
+  await as(amna, 'select public.choose_request($1)', [d.id]);
+  await as(amna, 'select public.mark_given($1)', [it.id]);
+  await assert.rejects(cancel(danish, d.id), /not_available/);
+  await db.query('delete from public.chats where item_id = $1', [it.id]); // the next test counts conversations
+  await as(amna, 'delete from public.items where id = $1', [it.id]);
+});
+
 test('closed posts are removed after 3 days, never sooner, and only by the server', async () => {
   const [it] = (await db.query(`select id from public.items where title = 'Blue kettle'`)).rows;
   const due = async () => (await db.query('select * from public.old_closed_items()')).rows;

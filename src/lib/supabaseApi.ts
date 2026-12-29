@@ -218,12 +218,13 @@ export function createSupabaseApi(url: string, key: string): Api {
     async ask(itemId, note) {
       await run(db.from('requests').insert({ item_id: itemId, note }));
     },
+    cancelAsk: (askId) => run(db.rpc('cancel_request', { req: askId })),
     async asksFor(itemId) {
       return (await rows(db.from('requests').select('*, profiles!requests_user_id_fkey(name)').eq('item_id', itemId).order('created_at'))).map(toAsk);
     },
     async myAsks() {
-      const found = await rows(db.from('requests').select('*, items(title, category, photos)').eq('user_id', await uid()).order('created_at', { ascending: false }));
-      return found.filter((r) => r.items).map((r) => ({ id: r.id, itemId: r.item_id, title: r.items.title, category: r.items.category as Category, photos: photoUrls(r.items.photos), status: r.status }));
+      const found = await rows(db.from('requests').select('*, items(title, category, photos, status)').eq('user_id', await uid()).order('created_at', { ascending: false }));
+      return found.filter((r) => r.items).map((r) => ({ id: r.id, itemId: r.item_id, title: r.items.title, category: r.items.category as Category, photos: photoUrls(r.items.photos), status: r.status, itemStatus: r.items.status }));
     },
     chatWith: (askId) => run<string>(db.rpc('chat_with_asker', { req: askId })),
     choose: (askId) => run<string>(db.rpc('choose_request', { req: askId })),

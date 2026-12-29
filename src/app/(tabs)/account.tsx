@@ -1,11 +1,11 @@
 import { router, type Href } from 'expo-router';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DeleteButton, useDeletePost } from '../../components/delete-post';
+import { DeleteButton, useCancelAsk, useDeletePost } from '../../components/delete-post';
 import { Avatar, Button, C, Icon, Photo, STATUS_TONE, T, Tag, styles, type IconName } from '../../components/ui';
 import { confirm, useApp, useLoad } from '../../lib/app';
 import { SIGN_IN, SITE_URL, SUPPORT_EMAIL } from '../../lib/config';
-import type { Category } from '../../lib/types';
+import type { Category, MyAsk } from '../../lib/types';
 import { BUILD, CAN_UPDATE, checkForUpdate, downloadUpdate, useUpdateAvailable } from '../../lib/update';
 
 export default function Account() {
@@ -24,6 +24,10 @@ export default function Account() {
   const deletePost = useDeletePost();
   const removePost = async (kind: 'item' | 'need', id: string) => {
     if (await deletePost(kind, id)) await reload();
+  };
+  const cancelAsk = useCancelAsk();
+  const takeBack = async (a: MyAsk) => {
+    if (await cancelAsk(a)) await reload();
   };
   const remove = async () => {
     if (!(await confirm(t('deleteSure'), t('deleteAccount'), t('cancel')))) return;
@@ -66,7 +70,7 @@ export default function Account() {
         <>
           <Group title={t('myItems')}>
             {data?.items.map((i) => (
-              <Post key={i.id} id={i.id} title={i.title} photo={i.photos[0]} category={i.category} remove={() => removePost('item', i.id)}>
+              <Post key={i.id} id={i.id} title={i.title} photo={i.photos[0]} category={i.category} action={<DeleteButton title={i.title} onPress={() => removePost('item', i.id)} />}>
                 <Tag label={t(i.status)} tone={STATUS_TONE[i.status]} />
                 <Tag icon="eye-outline" label={t('views', { n: i.views })} />
                 {i.status === 'available' && i.asks > 0 && <Tag label={t('requests', { n: i.asks })} tone="ok" />}
@@ -76,7 +80,7 @@ export default function Account() {
           </Group>
           <Group title={t('myNeeds')}>
             {data?.needs.map((n) => (
-              <Post key={n.id} title={n.title} category={n.category} remove={() => removePost('need', n.id)}>
+              <Post key={n.id} title={n.title} category={n.category} action={<DeleteButton title={n.title} onPress={() => removePost('need', n.id)} />}>
                 <Tag label={t(n.category)} />
               </Post>
             ))}
@@ -84,7 +88,7 @@ export default function Account() {
           </Group>
           <Group title={t('myAsks')}>
             {data?.asks.map((a) => (
-              <Post key={a.id} id={a.itemId} title={a.title} photo={a.photos[0]} category={a.category}>
+              <Post key={a.id} id={a.itemId} title={a.title} photo={a.photos[0]} category={a.category} action={a.status !== 'declined' && a.itemStatus !== 'given' && <DeleteButton icon="close-circle-outline" label={t('cancel')} title={a.title} onPress={() => takeBack(a)} />}>
                 <Tag label={t(a.status)} tone={a.status === 'chosen' ? 'ok' : 'plain'} />
               </Post>
             ))}
@@ -149,7 +153,7 @@ function Row({ icon, label, value, action, to, onPress, ltr }: { icon: IconName;
   );
 }
 
-function Post({ id, title, photo, category, remove, children }: { id?: string; title: string; photo?: string; category: Category; remove?(): unknown; children: React.ReactNode }) {
+function Post({ id, title, photo, category, action, children }: { id?: string; title: string; photo?: string; category: Category; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <View style={[styles.row, { paddingEnd: 16, borderTopWidth: 1, borderTopColor: C.line }]}>
     <Pressable role={id ? 'link' : undefined} disabled={!id} accessibilityLabel={id && title} onPress={() => router.push(`/item/${id}`)} style={({ pressed }) => [styles.row, { flex: 1, paddingStart: 16, paddingVertical: 10 }, pressed && { backgroundColor: C.surface }]}>
@@ -159,7 +163,7 @@ function Post({ id, title, photo, category, remove, children }: { id?: string; t
         <View style={styles.wrap}>{children}</View>
       </View>
     </Pressable>
-    {remove && <DeleteButton title={title} onPress={remove} />}
+    {action}
     </View>
   );
 }
