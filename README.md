@@ -56,14 +56,13 @@ You send one link: `https://your-address/get`. It shows each person what to do o
 | Android | Add to Home screen in the same way, or download the APK |
 | Windows, Mac | Use the website, or download the app from section 4 |
 
-**Website** (free on Cloudflare Pages):
+**Website** (free on Vercel, at https://dastekher.vercel.app). The first address, on Cloudflare's pages.dev, did not open for everyone in Pakistan.
 
-1. Put the address in `EXPO_PUBLIC_SITE_URL`, for example `https://dastekher.pages.dev`, and run `npm run web:build`. It makes `dist` and stops if `.env` is not filled in.
-2. In the Cloudflare dashboard open **Workers & Pages**, create a Pages project with **Direct Upload**, name it `dastekher`, and upload the `dist` folder.
-3. If Cloudflare gives a different address, correct `EXPO_PUBLIC_SITE_URL`, then build and upload again. Add the real address to Supabase's Site URL and redirect addresses.
+1. Put the address in `EXPO_PUBLIC_SITE_URL` and run `npm run web:build`. It makes `dist` and stops if `.env` is not filled in.
+2. Deploy the `dist` folder to the Vercel project **dastekher**. `public/vercel.json` makes every address open the app.
+3. After a change of address, add it to Supabase's Site URL and redirect addresses, and change `WEBSITE` in `.github/workflows/apps.yml`.
 
-To change the website for everyone, build again and upload the new `dist` as a new deployment. You can connect your own domain later under **Custom domains** at no extra hosting cost.
-
+You can connect your own domain later under **Settings → Domains**.
 ## 4. Android, Windows and Mac apps
 
 GitHub builds all three for free and gives download links that never change. A Mac app can only be made on a Mac, which GitHub provides.

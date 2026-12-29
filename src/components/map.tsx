@@ -11,7 +11,7 @@ import type { Place } from '../lib/types';
 import { Button, C, Icon, IconButton, T, styles } from './ui';
 
 // OpenStreetMap's rules: say which app is asking, load only what is on the screen, and show the credit.
-const HEADERS = Platform.OS === 'web' ? undefined : { 'User-Agent': `Dast-e-kher/1.0 (+${SITE_URL ?? 'https://dastekher.pages.dev'})` };
+const HEADERS = Platform.OS === 'web' ? undefined : { 'User-Agent': `Dast-e-kher/1.0 (+${SITE_URL ?? 'https://dastekher.vercel.app'})` };
 const MAP_ONLY = Platform.OS === 'web' ? ({ touchAction: 'none', userSelect: 'none', cursor: 'grab' } as unknown as ViewStyle) : null;
 
 /** Where the fingers are: their middle, and how far apart two of them are. */

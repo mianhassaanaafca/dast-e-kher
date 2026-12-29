@@ -70,7 +70,7 @@ else {
 
     // The map's owner asks every app to say who it is.
     session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*'] }, ({ requestHeaders }, send) => {
-      send({ requestHeaders: { ...requestHeaders, 'User-Agent': 'Dast-e-kher/1.0 (+https://dastekher.pages.dev)' } });
+      send({ requestHeaders: { ...requestHeaders, 'User-Agent': 'Dast-e-kher/1.0 (+https://dastekher.vercel.app)' } });
     });
 
     ipcMain.handle('sign-in', (_event, url) => {
@@ -88,7 +88,7 @@ else {
     });
 
     ipcMain.handle('read-version', async (_event, url) => {
-      if (typeof url !== 'string' || !/^https:\/\/github\.com\/[^?#]+\/version\.txt$/.test(url)) throw new Error('bad address');
+      if (typeof url !== 'string' || !/^https:\/\/github\.com\/[^?#]+\/version(-mac)?\.txt$/.test(url)) throw new Error('bad address');
       const res = await net.fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(20_000) });
       if (!res.ok) throw new Error(`network ${res.status}`);
       return (await res.text()).slice(0, 20);

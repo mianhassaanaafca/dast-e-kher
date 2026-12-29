@@ -18,10 +18,10 @@ export const DOWNLOADS = downloads ? {
   android: `${downloads}/Dast-e-kher-android.apk`,
   windows: `${downloads}/Dast-e-kher-win.exe`,
   mac: `${downloads}/Dast-e-kher-mac.dmg`,
-  /** The number of the newest build, written by .github/workflows/apps.yml */
-  version: `${downloads}/version.txt`,
+  /** The number of the newest build, written by .github/workflows/apps.yml. The Mac app can be a build behind. */
+  version: `${downloads}/${desktop?.mac ? 'version-mac' : 'version'}.txt`,
 } : null;
 
 export const inBrowser = Platform.OS === 'web' && !desktop && typeof window !== 'undefined';
-/** The address to share. In the browser it is simply the website the person is on. */
-export const SITE_URL = inBrowser ? window.location.origin : process.env.EXPO_PUBLIC_SITE_URL?.replace(/\/+$/, '');
+/** The address to share. Always the main one, also for someone who opened an older address. */
+export const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL?.replace(/\/+$/, '') || (inBrowser ? window.location.origin : undefined);
