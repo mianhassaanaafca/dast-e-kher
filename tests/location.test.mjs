@@ -99,6 +99,9 @@ test('browser: waits for a slow answer, tries twice, and knows a refusal from a 
   assert.equal((await overTime(70, () => findMe('en'))).value?.tehsil, 'Daska');
   browser('granted', (ok, no, o) => (o.enableHighAccuracy ? ok({ coords: DASKA }) : no(fail(2))));
   assert.equal((await overTime(5, () => findMe('en'))).value?.tehsil, 'Daska');
+  browser('granted', (ok, no, o) => (o.maximumAge > 3_600_000 ? ok({ coords: DASKA }) : no(fail(3))));
+  assert.equal((await overTime(5, () => findMe('en'))).value?.tehsil, 'Daska');
+  assert.equal((await overTime(5, () => exactPosition())).error, 'position'); // an old place is never sent as the exact one
   browser('granted', (ok, no) => no(fail(2)));
   assert.equal((await overTime(5, () => findMe('en'))).error, 'location');
   let times = 0;

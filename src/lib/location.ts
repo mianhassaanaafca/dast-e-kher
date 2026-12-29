@@ -34,14 +34,14 @@ async function locateOnWeb(exact: boolean): Promise<Spot> {
   if (!navigator.geolocation) throw new Error('location');
   const state = await navigator.permissions?.query({ name: 'geolocation' }).then((p) => p.state, () => 'prompt');
   if (state === 'denied') throw new Error('location_denied');
-  const ask = (enableHighAccuracy: boolean, timeout: number) => () => new Promise<Spot>((resolve, reject) =>
+  const ask = (enableHighAccuracy: boolean, timeout: number, maximumAge: number) => () => new Promise<Spot>((resolve, reject) =>
     navigator.geolocation.getCurrentPosition(
       (found) => resolve(found.coords),
       (e) => reject(new Error(e.code === e.PERMISSION_DENIED ? 'location_denied' : 'location')),
-      { enableHighAccuracy, timeout, maximumAge: exact ? 0 : 10 * MINUTE },
+      { enableHighAccuracy, timeout, maximumAge },
     ));
   // The outer limit is for computers that never answer at all.
-  return within(state === 'granted' ? 45_000 : 3 * MINUTE, firstOf(exact ? [ask(true, 25_000)] : [ask(false, 12_000), ask(true, 25_000)]));
+  return within(state === 'granted' ? 45_000 : 3 * MINUTE, firstOf(exact ? [ask(true, 25_000, 0)] : [ask(false, 12_000, 10 * MINUTE), ask(true, 25_000, 10 * MINUTE), ask(false, 3_000, 24 * 60 * MINUTE)]));
 }
 
 /** Phones. The questions to the person have no time limit; only the search has. */
