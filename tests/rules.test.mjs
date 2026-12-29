@@ -89,6 +89,14 @@ test('views count each person once, never the owner, and nobody can see who', as
   await as(amna, 'delete from public.items');
 });
 
+// The API sees a table as a link between two others when its primary key contains a reference to each. A second link
+// between the same two makes every query that joins them fail, as opening a post did after 0006.
+test('no table is a hidden second link that stops posts from opening', async () => {
+  const { rows } = await db.query(`select k.conrelid::regclass::text as name from pg_constraint k
+    join pg_constraint f on f.conrelid = k.conrelid and f.contype = 'f' and f.conkey <@ k.conkey
+    where k.contype = 'p' and k.connamespace = 'public'::regnamespace group by 1 having count(*) > 1`);
+  assert.deepEqual(rows.map((r) => r.name.replace('public.', '')), ['blocks']); // the app names the link it wants there
+});
 test('lists by tehsil and by district, with distance only for posts that have none', async () => {
   const lamp = (title, extra) => post(bano, { title: `${title} lamp`, ...extra });
   await lamp('Daska', { district: 'Sialkot', tehsil: 'Daska' });
