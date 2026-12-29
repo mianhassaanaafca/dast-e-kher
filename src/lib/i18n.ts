@@ -64,6 +64,7 @@ const en = {
   apkSteps: 'Download the app and open the file. Your phone may ask you to allow installing from this source. Or open this page in Chrome, tap the menu, then Add to Home screen.',
   windowsSteps: 'Download and open the installer. Windows may show a warning because the app is new.',
   macSteps: 'Download and open the file, then drag Dast-e-kher into Applications. The first time, your Mac will block it: open System Settings, Privacy & Security, and choose Open Anyway.',
+  noDownload: 'Download not starting? Open {u} in Chrome.',
   downloadAndroid: 'Download for Android', downloadWindows: 'Download for Windows', downloadMac: 'Download for Mac', shareWhatsapp: 'Share on WhatsApp',
   shareText: 'Dast-e-kher: give what you don’t use to someone nearby who needs it. It is free.',
 
@@ -157,6 +158,7 @@ const ur: Record<Key, string> = {
   apkSteps: 'ایپ ڈاؤن لوڈ کر کے فائل کھولیں۔ فون اس ذریعے سے انسٹال کرنے کی اجازت مانگ سکتا ہے۔ یا یہ صفحہ Chrome میں کھولیں، مینو دبائیں، پھر Add to Home screen۔',
   windowsSteps: 'انسٹالر ڈاؤن لوڈ کر کے کھولیں۔ ایپ نئی ہونے کی وجہ سے ونڈوز خبردار کر سکتا ہے۔',
   macSteps: 'فائل ڈاؤن لوڈ کر کے کھولیں، پھر Dast-e-kher کو Applications میں لے جائیں۔ پہلی بار میک اسے روکے گا: System Settings میں Privacy & Security کھولیں اور Open Anyway دبائیں۔',
+  noDownload: 'ڈاؤن لوڈ شروع نہیں ہو رہا؟ Chrome میں {u} کھولیں۔',
   downloadAndroid: 'اینڈرائیڈ کے لیے ڈاؤن لوڈ', downloadWindows: 'ونڈوز کے لیے ڈاؤن لوڈ', downloadMac: 'میک کے لیے ڈاؤن لوڈ', shareWhatsapp: 'واٹس ایپ پر شیئر کریں',
   shareText: 'دستِ خیر: جو چیز آپ کے کام کی نہیں، وہ قریب کے کسی ضرورت مند کو دیں۔ یہ مفت ہے۔',
 

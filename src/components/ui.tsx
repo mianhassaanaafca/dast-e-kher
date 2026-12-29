@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState, type ComponentProps, type ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../lib/app';
 import { CATEGORIES, type Category } from '../lib/types';
@@ -57,6 +57,22 @@ type ButtonProps = {
   label: string; onPress(): unknown; kind?: 'primary' | 'outline' | 'quiet' | 'danger' | 'black';
   icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle>;
 };
+/** A file to download. On the web it is a real link in the same page: browsers inside apps such as WhatsApp block new windows. */
+export function DownloadButton({ label, url }: { label: string; url: string }) {
+  const web = Platform.OS === 'web';
+  return (
+    <Pressable
+      role={web ? 'link' : 'button'}
+      accessibilityLabel={label}
+      onPress={web ? undefined : () => Linking.openURL(url)}
+      {...(web ? { href: url } : null)}
+      style={({ pressed }) => [styles.button, { backgroundColor: C.white, borderColor: '#B9A9B5', opacity: pressed ? 0.8 : 1 }]}>
+      <Icon name="download-outline" size={20} />
+      <T bold center style={{ flexShrink: 1 }}>{label}</T>
+    </Pressable>
+  );
+}
+
 /** Shows a spinner and ignores further taps until onPress finishes. */
 export function Button({ label, onPress, kind = 'primary', icon, disabled, style }: ButtonProps) {
   const [busy, setBusy] = useState(false);

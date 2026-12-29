@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { About } from '../components/about';
-import { Button, C, Icon, Screen, T, styles, type IconName } from '../components/ui';
+import { Button, C, DownloadButton, Icon, Screen, T, styles, type IconName } from '../components/ui';
 import { useApp } from '../lib/app';
 import { DOWNLOADS, SITE_URL } from '../lib/config';
 
@@ -16,15 +16,16 @@ export default function GetTheApp() {
 
       <Device icon="logo-apple" title={t('onIphone')} steps={t('iphoneSteps')} />
       <Device icon="logo-android" title={t('onAndroid')} steps={t(DOWNLOADS ? 'apkSteps' : 'androidSteps')}>
-        {DOWNLOADS && <Button kind="outline" icon="download-outline" label={t('downloadAndroid')} onPress={() => Linking.openURL(DOWNLOADS!.android)} />}
+        {DOWNLOADS && <DownloadButton label={t('downloadAndroid')} url={DOWNLOADS.android} />}
+        {DOWNLOADS && SITE_URL && <T size="small" color={C.muted}>{t('noDownload', { u: `${SITE_URL.replace('https://', '')}/get` })}</T>}
       </Device>
       {DOWNLOADS && (
         <>
           <Device icon="logo-windows" title={t('onWindows')} steps={t('windowsSteps')}>
-            <Button kind="outline" icon="download-outline" label={t('downloadWindows')} onPress={() => Linking.openURL(DOWNLOADS!.windows)} />
+            <DownloadButton label={t('downloadWindows')} url={DOWNLOADS.windows} />
           </Device>
           <Device icon="laptop-outline" title={t('onMac')} steps={t('macSteps')}>
-            <Button kind="outline" icon="download-outline" label={t('downloadMac')} onPress={() => Linking.openURL(DOWNLOADS!.mac)} />
+            <DownloadButton label={t('downloadMac')} url={DOWNLOADS.mac} />
           </Device>
         </>
       )}
