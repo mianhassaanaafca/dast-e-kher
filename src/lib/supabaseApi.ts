@@ -176,7 +176,7 @@ export function createSupabaseApi(url: string, key: string): Api {
       return found.map((r) => ({ id: r.id, title: r.title, category: r.category, photos: photoUrls(r.photos), area: r.area, district: r.district, tehsil: r.tehsil, status: r.status, createdAt: r.created_at, distanceKm: r.distance_km }));
     },
     async item(id) {
-      const r = await run<Row | null>(db.from('items').select('*, profiles(name, created_at)').eq('id', id).maybeSingle());
+      const r = await run<Row | null>(db.from('items').select('*, profiles!items_owner_fkey(name, created_at)').eq('id', id).maybeSingle());
       return r && {
         id: r.id, owner: r.owner, ownerName: r.profiles.name, ownerSince: r.profiles.created_at, title: r.title, description: r.description,
         category: r.category, condition: r.condition, photos: photoUrls(r.photos), area: r.area, district: r.district, tehsil: r.tehsil,
@@ -218,7 +218,7 @@ export function createSupabaseApi(url: string, key: string): Api {
       await run(db.from('requests').insert({ item_id: itemId, note }));
     },
     async asksFor(itemId) {
-      return (await rows(db.from('requests').select('*, profiles(name)').eq('item_id', itemId).order('created_at'))).map(toAsk);
+      return (await rows(db.from('requests').select('*, profiles!requests_user_id_fkey(name)').eq('item_id', itemId).order('created_at'))).map(toAsk);
     },
     async myAsks() {
       const found = await rows(db.from('requests').select('*, items(title, category, photos)').eq('user_id', await uid()).order('created_at', { ascending: false }));
