@@ -4,7 +4,8 @@ import { FlatList, View } from 'react-native';
 import { Composer } from '../../components/composer';
 import { Decision } from '../../components/decision';
 import { Bubble } from '../../components/message';
-import { C, Empty, IconButton, Loading, Notice, Screen, T } from '../../components/ui';
+import { ReportButton } from '../../components/report-button';
+import { C, Empty, Loading, Notice, Screen, T } from '../../components/ui';
 import { useApp, useLoad } from '../../lib/app';
 import type { Message } from '../../lib/types';
 
@@ -43,7 +44,7 @@ export default function ChatScreen() {
     <Screen
       title={chat.otherName}
       scroll={false}
-      right={<IconButton icon="flag-outline" label={t('report')} onPress={() => router.push(`/report?kind=user&id=${chat.otherId}&user=${chat.otherId}&name=${encodeURIComponent(chat.otherName)}`)} />}
+      right={<ReportButton kind="user" id={chat.otherId} user={chat.otherId} name={chat.otherName} />}
       footer={<Composer chatId={id} otherName={chat.otherName} onSent={add} />}>
       {item && ask && <Decision item={item} ask={ask} talking={messages.length > 0} reload={reload} />}
       <FlatList

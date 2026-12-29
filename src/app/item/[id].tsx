@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, View } from 'react-native';
-import { Avatar, Button, C, Empty, Field, IconButton, Loading, Notice, Photo, Screen, T, Tag, styles } from '../../components/ui';
+import { Avatar, Button, C, Empty, Field, Loading, Notice, Photo, Screen, T, Tag, styles } from '../../components/ui';
 import { whereLine } from '../../components/place';
+import { ReportButton } from '../../components/report-button';
 import { Steps } from '../../components/steps';
 import { confirm, useApp, useLoad } from '../../lib/app';
 import type { Ask, Item } from '../../lib/types';
@@ -12,7 +13,7 @@ const CLOSED_DAYS = 3; // the server removes closed posts after this long
 
 export default function ItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { api, me, t, lang, needAccount } = useApp();
+  const { api, me, t, lang } = useApp();
   const { data, failed, reload } = useLoad(async () => {
     const item = await api.item(id);
     const mine = !!item && item.owner === me?.id;
@@ -32,7 +33,7 @@ export default function ItemScreen() {
   return (
     <Screen
       title={item.title}
-      right={!mine && <IconButton icon="flag-outline" label={t('report')} onPress={() => needAccount() && router.push(`/report?kind=item&id=${id}&user=${item.owner}&name=${encodeURIComponent(item.ownerName)}`)} />}>
+      right={!mine && <ReportButton kind="item" id={id} user={item.owner} name={item.ownerName} />}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {(item.photos.length ? item.photos : [undefined]).map((uri, i) => (
           <Photo key={uri ?? i} uri={uri} category={item.category} label={item.title} iconSize={80} style={{ width: 300, height: 300, borderRadius: 14 }} />
@@ -116,7 +117,7 @@ function Manage({ item, asks, reload }: { item: Item; asks: Ask[]; reload(): unk
             <Avatar name={a.userName} size={36} />
             <T bold style={{ flex: 1 }}>{a.userName}</T>
             {a.status === 'chosen' && <Tag tone="ok" label={t(item.status === 'given' ? 'given' : 'reserved')} />}
-            <IconButton icon="flag-outline" label={t('report')} color={C.muted} onPress={() => router.push(`/report?kind=user&id=${a.userId}&user=${a.userId}&name=${encodeURIComponent(a.userName)}`)} />
+            <ReportButton kind="user" id={a.userId} user={a.userId} name={a.userName} />
           </View>
           <T>{a.note}</T>
           <View style={styles.wrap}>

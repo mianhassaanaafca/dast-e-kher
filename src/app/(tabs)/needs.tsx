@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { Filters, PlaceBar, useFilters, useWhere } from '../../components/nearby';
-import { Button, C, Empty, IconButton, Loading, T, styles } from '../../components/ui';
+import { ReportButton } from '../../components/report-button';
+import { Button, C, Empty, Loading, T, styles } from '../../components/ui';
 import { confirm, useApp, useLoad } from '../../lib/app';
 
 export default function Needs() {
@@ -39,7 +40,7 @@ export default function Needs() {
           <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: C.line }}>
             <View style={styles.row}>
               <T size="lead" bold style={{ flex: 1 }}>{n.title}</T>
-              {n.userId !== me?.id && <IconButton icon="flag-outline" label={t('report')} color={C.muted} onPress={() => needAccount() && router.push(`/report?kind=need&id=${n.id}&user=${n.userId}&name=${encodeURIComponent(n.userName)}`)} />}
+              {n.userId !== me?.id && <ReportButton kind="need" id={n.id} user={n.userId} name={n.userName} />}
             </View>
             {!!n.description && <T>{n.description}</T>}
             <T size="small" color={C.muted}>{[n.userName, where(n)].join(' · ')}</T>
