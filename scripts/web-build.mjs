@@ -1,5 +1,6 @@
 // Builds the public website into dist. Run: npm run web:build
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -14,6 +15,10 @@ for (const file of ['dist/index.html', 'dist/vercel.json']) {
   writeFileSync(file, readFileSync(file, 'utf8').replaceAll('%SITE_URL%', site).replaceAll('%SUPABASE_URL%', database).replaceAll('%SUPABASE_LIVE%', database.replace('https:', 'wss:')));
 }
 
+// Browsers and WhatsApp keep pictures by address for a long time, so a changed picture gets a new address.
+for (const file of ['dist/index.html', 'dist/manifest.json']) {
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/\/(favicon\.ico|share\.png|icon-[\w]+\.png)(?=")/g, (path, name) => `${path}?v=${createHash('sha256').update(readFileSync(`dist/${name}`)).digest('hex').slice(0, 8)}`));
+}
 // Web hosts skip any folder named node_modules, and Expo puts the icon fonts in one. Rename it.
 if (existsSync('dist/assets/node_modules')) {
   // Copy then delete: Windows refuses a rename while the dev server watches the folder.
