@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import type { Lang } from './i18n';
 import { nearestTehsil, toPlace } from './places';
 import type { Place } from './types';
+import { nameSpot, toWorldPlace, type Spot as Named } from './world';
 
 const round = (n: number) => Math.round(n * 100) / 100; // about 1 km
 
@@ -71,28 +72,40 @@ export async function exactPosition(): Promise<{ lat: number; lng: number }> {
   }
 }
 
-/** The closest tehsil, with a rough position. Null outside Pakistan. */
-export function placeAt(latitude: number, longitude: number, lang: Lang): Place | null {
+/** The closest tehsil, with a rough position. Null far from Pakistan. Just across the border it guesses wrong; placeAt puts that right. */
+export function tehsilAt(latitude: number, longitude: number, lang: Lang): Place | null {
   const lat = round(latitude);
   const lng = round(longitude);
   const near = nearestTehsil(lat, lng);
   return near && { ...toPlace(near.district, near.tehsil, lang), lat, lng };
 }
 
-/** Asks for permission, then returns a rough position and the closest tehsil. The exact position never leaves this function. */
-export async function findMe(lang: Lang): Promise<Place> {
-  const coords = await locate(false);
-  const place = placeAt(coords.latitude, coords.longitude, lang);
-  if (!place) throw new Error('location_far');
-  return { ...place, area: (await nameArea(place.lat, place.lng)) || place.area };
+/** The place at a position anywhere in the world. When nothing says which country it is, it goes by the closest tehsil, and far from any the person types the area. */
+export async function placeAt(latitude: number, longitude: number, lang: Lang): Promise<Place> {
+  const [lat, lng] = [round(latitude), round(longitude)];
+  const phone = await nameOnPhone(lat, lng);
+  const named = phone ?? await nameSpot(lat, lng, lang).catch(() => null);
+  if (named?.country && named.country !== 'pk') return toWorldPlace(named, lang);
+  const place = tehsilAt(lat, lng, lang);
+  if (place) return { ...place, area: phone?.town || place.area };
+  return { area: named?.name ?? '', lat, lng };
 }
 
-async function nameArea(lat: number, lng: number): Promise<string> {
-  if (Platform.OS === 'web') return '';
+/** Asks for permission, then returns a rough position and its place. The exact position never leaves this function. */
+export async function findMe(lang: Lang): Promise<Place> {
+  const { latitude, longitude } = await locate(false);
+  return placeAt(latitude, longitude, lang);
+}
+
+/** The phone's own address service, when it has one. */
+async function nameOnPhone(lat: number, lng: number): Promise<(Named & { town: string }) | null> {
+  if (Platform.OS === 'web') return null;
   try {
     const [a] = await within(5_000, Location.reverseGeocodeAsync({ latitude: lat, longitude: lng }));
-    return [...new Set([a?.district, a?.city].filter(Boolean))].join(', ').slice(0, 80);
+    if (!a?.isoCountryCode) return null;
+    const join = (parts: (string | null)[]) => [...new Set(parts.filter(Boolean))].join(', ').slice(0, 80);
+    return { name: join([a.district, a.city, a.region, a.country]), town: join([a.district, a.city]), country: a.isoCountryCode.toLowerCase(), lat, lng };
   } catch {
-    return ''; // no address service on this phone, or it is too slow
+    return null; // no address service on this phone, or it is too slow
   }
 }

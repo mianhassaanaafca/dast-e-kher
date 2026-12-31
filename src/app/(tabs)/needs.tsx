@@ -19,8 +19,8 @@ export default function Needs() {
     router.push(`/chat/${await api.offer(id)}`);
   });
   const deletePost = useDeletePost();
-  const remove = async (id: string) => {
-    if (await deletePost('need', id)) await reload();
+  const remove = async (id: string, mine: boolean) => {
+    if (await deletePost('need', id, !mine)) await reload();
   };
 
   return (
@@ -48,7 +48,7 @@ export default function Needs() {
           <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: C.line }}>
             <View style={styles.row}>
               <T size="lead" bold style={{ flex: 1 }}>{n.title}</T>
-              {n.userId === me?.id ? <DeleteButton title={n.title} onPress={() => remove(n.id)} /> : <ReportButton kind="need" id={n.id} user={n.userId} name={n.userName} />}
+              {n.userId === me?.id || me?.admin ? <DeleteButton title={n.title} onPress={() => remove(n.id, n.userId === me?.id)} /> : <ReportButton kind="need" id={n.id} user={n.userId} name={n.userName} />}
             </View>
             {!!n.description && <T>{n.description}</T>}
             <T size="small" color={C.muted}>{[n.userName, where(n)].join(' · ')}</T>

@@ -3,13 +3,13 @@ import { confirm, useApp } from '../lib/app';
 import type { Ask } from '../lib/types';
 import { C, Icon, T, styles, type IconName } from './ui';
 
-/** Asks first, deletes one of my posts, then says so. Resolves true once it is gone. */
+/** Asks first, deletes one of my posts, then says so. Resolves true once it is gone. `any`: the master account deletes someone's post. */
 export function useDeletePost() {
   const { api, t, attempt, notify } = useApp();
-  return async (kind: 'item' | 'need', id: string) => {
+  return async (kind: 'item' | 'need', id: string, any = false) => {
     if (!(await confirm(t(kind === 'item' ? 'deleteItemSure' : 'deleteNeedSure'), t('remove'), t('cancel')))) return false;
-    const done = await attempt(() => (kind === 'item' ? api.deleteItem(id) : api.deleteNeed(id)));
-    if (done) notify(t('postDeleted'));
+    const done = await attempt(() => (any ? api.deleteAnyPost(kind, id) : kind === 'item' ? api.deleteItem(id) : api.deleteNeed(id)));
+    if (done) notify(t(any ? 'postRemoved' : 'postDeleted'));
     return done;
   };
 }

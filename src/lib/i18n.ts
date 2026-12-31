@@ -28,7 +28,7 @@ const en = {
 
   giveTitle: 'Give an item', photos: 'Photos', takePhoto: 'Take photo', fromLibrary: 'Choose photo', photoHint: 'Up to 4. Clear daylight photos work best.',
   title: 'What is it?', titleHint: 'For example: pedestal fan', description: 'Details', descriptionHint: 'Size, age, anything missing. Leave out your phone number.',
-  area: 'Pickup area', areaHint: 'Add your neighbourhood if you like. For example: Model Town, Daska', areaPrivate: 'Only the area, tehsil, district and a rough distance are shown.', post: 'Post item', posted: 'Your item is posted.',
+  area: 'Pickup area', areaHint: 'Add your neighbourhood if you like. For example: Model Town, Daska', areaPrivate: 'Only the area and a rough distance are shown. In Pakistan, also the tehsil and district.', post: 'Post item', posted: 'Your item is posted.',
   needPhoto: 'Add at least one photo.', needTitle: 'Write a title of at least 3 letters.', needCategory: 'Choose a category.', needArea: 'Write your area.', needNote: 'Write a short note first.',
 
   needsTitle: 'Needed nearby', needsHint: 'People posted what they need. If you have one of these, start a chat with them.', askNeed: 'Post what you need', needTitleLabel: 'What do you need?', postNeed: 'Post request', needPosted: 'Your request is posted.',
@@ -74,9 +74,9 @@ const en = {
   e_generic: 'Something went wrong. Check your connection and try again.', e_bad_code: 'That code is wrong or has expired.', e_bad_password: 'That email and password do not match.',
   e_contact: 'Enter a valid one.', e_banned_words: 'That contains a word we do not allow.', e_contact_details: 'Please leave out phone numbers and emails. Use chat instead.',
   e_too_many_posts: 'You have posted a lot today. Try again tomorrow.', e_not_available: 'Someone has already been chosen.', e_not_allowed: 'That is not possible any more.',
-  e_location: 'We could not find you. Turn on location (GPS), check your internet and try again, or choose your place on the map.', e_location_denied: 'Location is not allowed for this app.', e_location_off: 'Location is turned off on this phone. Turn it on and try again, or choose your tehsil below.', e_location_far: 'You seem to be outside Pakistan. Choose your tehsil below.',
+  e_location: 'We could not find you. Turn on location (GPS), check your internet and try again, or choose your place on the map.', e_location_denied: 'Location is not allowed for this app.', e_location_off: 'Location is turned off on this phone. Turn it on and try again, or find your town below.',
   chooseOnMap: 'Choose on the map', moveMap: 'Move the map under the pin', map: 'Map', chooseThis: 'Choose this place', placeChosen: 'Place chosen: {n}', zoomIn: 'Zoom in', zoomOut: 'Zoom out', mapFailed: 'The map did not load. Check your internet.',
-  allowOnPhone: 'Open Settings, allow Location, then try again. Or choose your tehsil below.', allowInBrowser: 'Tap the icon beside the web address, allow Location, then try again. On iPhone, also check Settings, Privacy, Location Services. Or choose your tehsil below.', allowOnComputer: 'Turn on location in your computer’s privacy settings, then try again. Or choose your tehsil below.', openSettings: 'Open Settings', foundYou: 'Found you: {n}',
+  allowOnPhone: 'Open Settings, allow Location, then try again. Or find your town below.', allowInBrowser: 'Tap the icon beside the web address, allow Location, then try again. On iPhone, also check Settings, Privacy, Location Services. Or find your town below.', allowOnComputer: 'Turn on location in your computer’s privacy settings, then try again. Or find your town below.', openSettings: 'Open Settings', foundYou: 'Found you: {n}',
   photo: 'Photo', video: 'Video', voice: 'Voice message', place: 'Location', play: 'Play', pause: 'Pause', playVideo: 'Play video', openMap: 'Open in Maps',
   addToChat: 'Add a photo, video or location', photoOrVideo: 'Photo or video', shareLocation: 'Send my location', shareLocationSure: 'Send {n} exactly where you are now? Only do this if you are in a public place.',
   recordVoice: 'Record a voice message', recording: 'Recording', dropVoice: 'Delete recording', fileGone: 'deleted after 7 days', filesKept: 'Photos, videos and voice messages are deleted after 7 days.',
@@ -86,12 +86,14 @@ const en = {
   status: 'Status', views: 'Views: {n}', forMen: 'For men', forWomen: 'For women', removedOn: 'This post is closed. It is removed on {d}.', reservedNow: 'This is reserved for someone. If that changes, it opens again.',
   managePost: 'Manage this post', gaveOutside: 'I gave it to someone else', gaveOutsideSure: 'Close this post? Everyone who asked will see that it went to someone else. The post is removed after 3 days.', closePost: 'Close post', deletePost: 'Delete post',
   audience: 'Who can see this?', aud_both: 'Everyone', aud_male: 'Men only', aud_female: 'Women only', audienceHint: 'Based on what people chose when they made their account.',
-  province: 'Province', district: 'District', tehsil: 'Tehsil', tehsilDistrict: 'Tehsil and district', findTehsil: 'Find your tehsil', findTehsilHint: 'Type a tehsil or district', noTehsil: 'No tehsil with that name. Try another spelling, or clear this and choose from the list.',
+  province: 'Province', district: 'District', tehsil: 'Tehsil', tehsilDistrict: 'Tehsil and district', findTehsil: 'Find your city, town or tehsil', findTehsilHint: 'For example: Daska, Dubai, London',
   inDistrict: '{n} district', inTehsil: '{n} tehsil', checkTehsil: 'If the tehsil is wrong, change it below.', needSomething: 'Need something? Post it here',
   suspended: 'Your account is suspended', suspendedHint: 'Several people reported it. We are reviewing the reports. If you think this is a mistake, write to us.',
   e_camera: 'Allow the camera in Settings to take a photo.', e_rate: 'Too many tries. Wait a minute and try again.',
   e_too_many_today: 'You have done this many times today. Try again tomorrow.', e_timeout: 'This is taking too long. Check your internet and try again.',
   loading: 'Loading', crashed: 'Something went wrong on this screen.', noNeedsHint: 'Nobody nearby has asked for anything yet. If you need something, post it here.', seeItems: 'See free items',
+  searchWorld: 'Search the whole world', noTown: 'No town with that name. Try another spelling, or choose on the map.', pakistanList: 'In Pakistan? Choose from the list', pinHere: 'Use the place under the pin', zoomCloser: 'Zoom in until you see your town', e_place_search: 'The place search did not answer. Try again, or choose on the map.',
+  allPosts: 'All posts', masterAccount: 'You can delete any post', searchPosts: 'Search by title, area or name', noPosts: 'No posts found', postRemoved: 'The post is deleted.', reportsN: 'Reports: {n}', hiddenTag: 'Hidden', needTag: 'Need', byName: 'Posted by {n}',
   sending: 'Sending…', notSent: 'Not sent. Tap to try again.',
 };
 
@@ -128,7 +130,7 @@ const ur: Record<Key, string> = {
 
   giveTitle: 'کوئی چیز دیں', photos: 'تصاویر', takePhoto: 'تصویر لیں', fromLibrary: 'تصویر چنیں', photoHint: '4 تک۔ دن کی روشنی میں صاف تصویر بہتر ہے۔',
   title: 'یہ کیا ہے؟', titleHint: 'مثلاً: پیڈسٹل پنکھا', description: 'تفصیل', descriptionHint: 'سائز، کتنی پرانی، کوئی کمی۔ فون نمبر نہ لکھیں۔',
-  area: 'لینے کا علاقہ', areaHint: 'چاہیں تو محلہ بھی لکھیں۔ مثلاً: ماڈل ٹاؤن، ڈسکہ', areaPrivate: 'صرف علاقہ، تحصیل، ضلع اور اندازاً فاصلہ دکھایا جاتا ہے۔', post: 'پوسٹ کریں', posted: 'آپ کی چیز پوسٹ ہو گئی۔',
+  area: 'لینے کا علاقہ', areaHint: 'چاہیں تو محلہ بھی لکھیں۔ مثلاً: ماڈل ٹاؤن، ڈسکہ', areaPrivate: 'صرف علاقہ اور اندازاً فاصلہ دکھایا جاتا ہے۔ پاکستان میں تحصیل اور ضلع بھی۔', post: 'پوسٹ کریں', posted: 'آپ کی چیز پوسٹ ہو گئی۔',
   needPhoto: 'کم از کم ایک تصویر لگائیں۔', needTitle: 'کم از کم 3 حروف کا عنوان لکھیں۔', needCategory: 'قسم چنیں۔', needArea: 'اپنا علاقہ لکھیں۔', needNote: 'پہلے مختصر نوٹ لکھیں۔',
 
   needsTitle: 'قریب میں ضرورت ہے', needsHint: 'لوگوں نے لکھا ہے کہ انہیں کیا چاہیے۔ آپ کے پاس ہو تو ان سے چیٹ کریں۔', askNeed: 'اپنی ضرورت لکھیں', needTitleLabel: 'آپ کو کیا چاہیے؟', postNeed: 'درخواست پوسٹ کریں', needPosted: 'آپ کی درخواست پوسٹ ہو گئی۔',
@@ -174,9 +176,9 @@ const ur: Record<Key, string> = {
   e_generic: 'کچھ غلط ہو گیا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔', e_bad_code: 'کوڈ غلط ہے یا اس کی مدت ختم ہو گئی۔', e_bad_password: 'ای میل اور پاس ورڈ آپس میں نہیں ملتے۔',
   e_contact: 'درست معلومات درج کریں۔', e_banned_words: 'اس میں ایسا لفظ ہے جس کی اجازت نہیں۔', e_contact_details: 'فون نمبر اور ای میل نہ لکھیں۔ چیٹ استعمال کریں۔',
   e_too_many_posts: 'آج آپ بہت پوسٹ کر چکے ہیں۔ کل کوشش کریں۔', e_not_available: 'کسی کو پہلے ہی چن لیا گیا ہے۔', e_not_allowed: 'یہ اب ممکن نہیں۔',
-  e_location: 'آپ کا مقام نہیں مل سکا۔ لوکیشن (GPS) آن کریں، انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں، یا نقشے پر اپنی جگہ چنیں۔', e_location_denied: 'اس ایپ کو مقام کی اجازت نہیں ہے۔', e_location_off: 'اس فون پر لوکیشن بند ہے۔ اسے آن کر کے دوبارہ کوشش کریں، یا نیچے اپنی تحصیل چنیں۔', e_location_far: 'لگتا ہے آپ پاکستان سے باہر ہیں۔ نیچے اپنی تحصیل چنیں۔',
+  e_location: 'آپ کا مقام نہیں مل سکا۔ لوکیشن (GPS) آن کریں، انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں، یا نقشے پر اپنی جگہ چنیں۔', e_location_denied: 'اس ایپ کو مقام کی اجازت نہیں ہے۔', e_location_off: 'اس فون پر لوکیشن بند ہے۔ اسے آن کر کے دوبارہ کوشش کریں، یا نیچے اپنا شہر تلاش کریں۔',
   chooseOnMap: 'نقشے پر چنیں', moveMap: 'نقشہ ہلا کر پن کے نیچے اپنی جگہ لائیں', map: 'نقشہ', chooseThis: 'یہ جگہ چنیں', placeChosen: 'چنی گئی جگہ: {n}', zoomIn: 'قریب کریں', zoomOut: 'دور کریں', mapFailed: 'نقشہ نہیں کھلا۔ انٹرنیٹ دیکھیں۔',
-  allowOnPhone: 'سیٹنگز کھول کر لوکیشن کی اجازت دیں، پھر دوبارہ کوشش کریں۔ یا نیچے اپنی تحصیل چنیں۔', allowInBrowser: 'ویب ایڈریس کے ساتھ والے نشان پر ٹیپ کر کے لوکیشن کی اجازت دیں، پھر دوبارہ کوشش کریں۔ آئی فون پر سیٹنگز، پرائیویسی، لوکیشن سروسز بھی دیکھیں۔ یا نیچے اپنی تحصیل چنیں۔', allowOnComputer: 'کمپیوٹر کی پرائیویسی سیٹنگز میں لوکیشن آن کریں، پھر دوبارہ کوشش کریں۔ یا نیچے اپنی تحصیل چنیں۔', openSettings: 'سیٹنگز کھولیں', foundYou: 'آپ کا مقام مل گیا: {n}',
+  allowOnPhone: 'سیٹنگز کھول کر لوکیشن کی اجازت دیں، پھر دوبارہ کوشش کریں۔ یا نیچے اپنا شہر تلاش کریں۔', allowInBrowser: 'ویب ایڈریس کے ساتھ والے نشان پر ٹیپ کر کے لوکیشن کی اجازت دیں، پھر دوبارہ کوشش کریں۔ آئی فون پر سیٹنگز، پرائیویسی، لوکیشن سروسز بھی دیکھیں۔ یا نیچے اپنا شہر تلاش کریں۔', allowOnComputer: 'کمپیوٹر کی پرائیویسی سیٹنگز میں لوکیشن آن کریں، پھر دوبارہ کوشش کریں۔ یا نیچے اپنا شہر تلاش کریں۔', openSettings: 'سیٹنگز کھولیں', foundYou: 'آپ کا مقام مل گیا: {n}',
   photo: 'تصویر', video: 'ویڈیو', voice: 'صوتی پیغام', place: 'مقام', play: 'چلائیں', pause: 'روکیں', playVideo: 'ویڈیو چلائیں', openMap: 'نقشے میں کھولیں',
   addToChat: 'تصویر، ویڈیو یا مقام شامل کریں', photoOrVideo: 'تصویر یا ویڈیو', shareLocation: 'میرا مقام بھیجیں', shareLocationSure: '{n} کو اپنا موجودہ درست مقام بھیجیں؟ صرف تب بھیجیں جب آپ کسی عوامی جگہ پر ہوں۔',
   recordVoice: 'صوتی پیغام ریکارڈ کریں', recording: 'ریکارڈنگ', dropVoice: 'ریکارڈنگ حذف کریں', fileGone: '7 دن بعد حذف ہو گیا', filesKept: 'تصاویر، ویڈیوز اور صوتی پیغامات 7 دن بعد حذف ہو جاتے ہیں۔',
@@ -186,12 +188,14 @@ const ur: Record<Key, string> = {
   status: 'صورتِ حال', views: 'دیکھا گیا: {n}', forMen: 'مردوں کے لیے', forWomen: 'خواتین کے لیے', removedOn: 'یہ پوسٹ بند ہے۔ {d} کو ہٹا دی جائے گی۔', reservedNow: 'یہ چیز کسی کے لیے رکھی گئی ہے۔ فیصلہ بدلا تو دوبارہ کھل جائے گی۔',
   managePost: 'اس پوسٹ کا انتظام', gaveOutside: 'میں نے کسی اور کو دے دی', gaveOutsideSure: 'یہ پوسٹ بند کریں؟ مانگنے والوں کو نظر آئے گا کہ چیز کسی اور کو مل گئی۔ پوسٹ 3 دن بعد ہٹا دی جائے گی۔', closePost: 'پوسٹ بند کریں', deletePost: 'پوسٹ حذف کریں',
   audience: 'یہ کون دیکھ سکتا ہے؟', aud_both: 'سب', aud_male: 'صرف مرد', aud_female: 'صرف خواتین', audienceHint: 'یہ اس پر منحصر ہے جو لوگوں نے اکاؤنٹ بناتے وقت چنا۔',
-  province: 'صوبہ', district: 'ضلع', tehsil: 'تحصیل', tehsilDistrict: 'تحصیل اور ضلع', findTehsil: 'اپنی تحصیل تلاش کریں', findTehsilHint: 'تحصیل یا ضلع لکھیں', noTehsil: 'اس نام کی کوئی تحصیل نہیں ملی۔ ہجے بدل کر دیکھیں، یا اسے مٹا کر فہرست سے چنیں۔',
+  province: 'صوبہ', district: 'ضلع', tehsil: 'تحصیل', tehsilDistrict: 'تحصیل اور ضلع', findTehsil: 'اپنا شہر، قصبہ یا تحصیل تلاش کریں', findTehsilHint: 'مثلاً: ڈسکہ، دبئی، لندن',
   inDistrict: 'ضلع {n}', inTehsil: 'تحصیل {n}', checkTehsil: 'اگر تحصیل غلط ہو تو نیچے سے بدل لیں۔', needSomething: 'کچھ چاہیے؟ یہاں پوسٹ کریں',
   suspended: 'آپ کا اکاؤنٹ معطل ہے', suspendedHint: 'کئی لوگوں نے اس کی شکایت کی ہے۔ ہم شکایات کا جائزہ لے رہے ہیں۔ اگر یہ غلطی ہے تو ہمیں لکھیں۔',
   e_camera: 'تصویر لینے کے لیے سیٹنگز میں کیمرے کی اجازت دیں۔', e_rate: 'بہت زیادہ کوششیں۔ ایک منٹ بعد دوبارہ کریں۔',
   e_too_many_today: 'آج آپ یہ بہت بار کر چکے ہیں۔ کل دوبارہ کوشش کریں۔', e_timeout: 'اس میں بہت دیر لگ رہی ہے۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
   loading: 'لوڈ ہو رہا ہے', crashed: 'اس صفحے پر کچھ غلط ہو گیا۔', noNeedsHint: 'قریب میں ابھی کسی نے کچھ نہیں مانگا۔ آپ کو کچھ چاہیے تو یہاں پوسٹ کریں۔', seeItems: 'مفت چیزیں دیکھیں',
+  searchWorld: 'پوری دنیا میں تلاش کریں', noTown: 'اس نام کا کوئی شہر نہیں ملا۔ ہجے بدل کر دیکھیں، یا نقشے پر چنیں۔', pakistanList: 'پاکستان میں ہیں؟ فہرست سے چنیں', pinHere: 'پن کے نیچے والی جگہ چنیں', zoomCloser: 'نقشہ قریب کریں تاکہ آپ کا شہر نظر آئے', e_place_search: 'جگہ کی تلاش نے جواب نہیں دیا۔ دوبارہ کوشش کریں، یا نقشے پر چنیں۔',
+  allPosts: 'تمام پوسٹس', masterAccount: 'آپ کوئی بھی پوسٹ حذف کر سکتے ہیں', searchPosts: 'عنوان، علاقے یا نام سے تلاش کریں', noPosts: 'کوئی پوسٹ نہیں ملی', postRemoved: 'پوسٹ حذف ہو گئی۔', reportsN: 'شکایات: {n}', hiddenTag: 'چھپی ہوئی', needTag: 'ضرورت', byName: 'پوسٹ کرنے والے: {n}',
   sending: 'بھیجا جا رہا ہے…', notSent: 'نہیں بھیجا گیا۔ دوبارہ بھیجنے کے لیے دبائیں۔',
 };
 
@@ -202,7 +206,7 @@ export function translate(lang: Lang, key: Key, vars: Record<string, string | nu
 /** The message to show for an error thrown by the Api. */
 export function errorKey(error: unknown): Key {
   const text = error instanceof Error ? error.message : String(error);
-  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'too_many_today', 'not_available', 'not_allowed', 'location_denied', 'location_off', 'location_far', 'location', 'camera', 'microphone', 'position', 'too_big', 'file_type', 'under_18'] as const;
+  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'too_many_today', 'not_available', 'not_allowed', 'location_denied', 'location_off', 'place_search', 'location', 'camera', 'microphone', 'position', 'too_big', 'file_type', 'under_18'] as const;
   const match = known.find((k) => text === k || (k.includes('_') && text.includes(k)));
   if (match) return `e_${match}`;
   if (/timeout/i.test(text)) return 'e_timeout';

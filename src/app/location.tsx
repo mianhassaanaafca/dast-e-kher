@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { MapPicker } from '../components/map';
-import { TehsilPicker } from '../components/place';
+import { TownPicker } from '../components/place';
 import { Button, C, Field, Icon, Screen, T, styles } from '../components/ui';
 import { useApp } from '../lib/app';
 import { inBrowser } from '../lib/config';
@@ -31,6 +31,11 @@ export default function LocationScreen() {
       setSearch(errorKey(e));
     }
   };
+  const pickTown = (chosen: Place) => {
+    setDraft(chosen);
+    setLocated(0); // a tehsil chosen after this brings its own position
+    setSearch(null);
+  };
   const pickOnMap = (chosen: Place) => {
     setDraft(chosen);
     setLocated((n) => n + 1);
@@ -52,7 +57,7 @@ export default function LocationScreen() {
       title={place ? t('location') : t('appName')}
       back={!!place}
       right={<Button kind="quiet" label={lang === 'en' ? 'اردو' : 'English'} onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} />}
-      footer={<Button label={t('done')} disabled={!draft?.district || draft.area.trim().length < 2} onPress={save} />}>
+      footer={<Button label={t('done')} disabled={!draft || draft.area.trim().length < 2} onPress={save} />}>
       {!place && <T size="lead" bold color={C.primary}>{t('tagline')}</T>}
       <View style={{ gap: 6 }}>
         <View style={[styles.row, { gap: 8 }]}>
@@ -72,17 +77,17 @@ export default function LocationScreen() {
           {search === 'e_location_denied' && <T color={C.muted}>{t(Platform.OS !== 'web' ? 'allowOnPhone' : inBrowser ? 'allowInBrowser' : 'allowOnComputer')}</T>}
           {search === 'e_location_denied' && Platform.OS !== 'web' && <Button kind="outline" icon="settings" label={t('openSettings')} onPress={() => Linking.openSettings()} />}
         </View>
-      ) : located > 0 && draft?.district && draft.tehsil ? (
+      ) : located > 0 && draft?.area ? (
         <View role="status" style={{ gap: 2, padding: 14, borderRadius: 12, backgroundColor: C.surface }}>
           <View style={[styles.row, { gap: 8 }]}>
             <Icon name="checkmark-circle" color={C.primary} />
-            <T bold style={{ flexShrink: 1 }}>{t(byMap ? 'placeChosen' : 'foundYou', { n: fullName(draft.district, draft.tehsil, lang) })}</T>
+            <T bold style={{ flexShrink: 1 }}>{t(byMap ? 'placeChosen' : 'foundYou', { n: draft.district && draft.tehsil ? fullName(draft.district, draft.tehsil, lang) : draft.area })}</T>
           </View>
-          <T size="small" color={C.muted}>{t('checkTehsil')}</T>
+          {!!draft.district && <T size="small" color={C.muted}>{t('checkTehsil')}</T>}
         </View>
       ) : null}
       {/* A new key closes any list that was open, so it shows the tehsil that was found. */}
-      <TehsilPicker key={located} district={draft?.district} tehsil={draft?.tehsil} onPick={pick} />
+      <TownPicker key={`${located} ${draft?.district ?? ''}`} district={draft?.district} tehsil={draft?.tehsil} onPick={pick} onPlace={pickTown} />
       {draft && <Field label={t('yourArea')} hint={t('areaHint')} value={draft.area} onChangeText={(area) => setDraft({ ...draft, area })} maxLength={80} />}
     </Screen>
   );

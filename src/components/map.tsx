@@ -4,7 +4,7 @@ import { Linking, Modal, PanResponder, Platform, StyleSheet, View, type GestureR
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../lib/app';
 import { SITE_URL } from '../lib/config';
-import { placeAt } from '../lib/location';
+import { placeAt, tehsilAt } from '../lib/location';
 import { TILE, drag, tiles, toPosition, toView, zoomBy, type View as MapView } from '../lib/map';
 import { fullName } from '../lib/places';
 import type { Place } from '../lib/types';
@@ -25,7 +25,7 @@ function read({ nativeEvent: e }: GestureResponderEvent) {
 export function MapPicker({ start, onPick, onClose }: { start: Place | null; onPick(place: Place): void; onClose(): void }) {
   const { t, lang, rtl } = useApp();
   const inset = useSafeAreaInsets();
-  const [view, setView] = useState<MapView>(() => (start ? toView(start.lat, start.lng, 12) : toView(30.4, 69.4, 5)));
+  const [view, setView] = useState<MapView>(() => (start ? toView(start.lat, start.lng, 12) : toView(25, 45, 2)));
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [pictures, setPictures] = useState<'loading' | 'ok' | 'failed'>('loading');
 
@@ -60,7 +60,8 @@ export function MapPicker({ start, onPick, onClose }: { start: Place | null; onP
   });
 
   const { lat, lng } = toPosition(view);
-  const place = placeAt(lat, lng, lang);
+  const place = tehsilAt(lat, lng, lang);
+  const close = view.zoom >= 9; // from further away the pin covers a whole region
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: C.white, direction: rtl ? 'rtl' : 'ltr' }}>
@@ -94,8 +95,8 @@ export function MapPicker({ start, onPick, onClose }: { start: Place | null; onP
         </View>
         <View style={[styles.footer, { paddingBottom: inset.bottom + 12 }]}>
           <View style={[styles.column, { gap: 10 }]}>
-            <T bold center>{place ? fullName(place.district!, place.tehsil!, lang) : t('e_location_far')}</T>
-            <Button label={t('chooseThis')} disabled={!place} onPress={() => onPick(place!)} />
+            <T bold center>{!close ? t('zoomCloser') : place ? fullName(place.district!, place.tehsil!, lang) : t('pinHere')}</T>
+            <Button label={t('chooseThis')} disabled={!close} onPress={async () => onPick(await placeAt(lat, lng, lang))} />
           </View>
         </View>
       </View>

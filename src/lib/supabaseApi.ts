@@ -10,6 +10,7 @@ import { hideLocation } from './hide-location';
 import { CHAT_TYPES, MAX_FILE_BYTES } from './media';
 import { fetchInTime } from './timeout';
 import type { Api, Ask, Category, Contact, ItemQuery, Me, Message, MyNeed, Part } from './types';
+import { createWho } from './who';
 
 type Row = Record<string, any>;
 type Reply = PromiseLike<{ data: any; error: { message: string; code?: string } | null }>;
@@ -28,7 +29,8 @@ export function createSupabaseApi(url: string, key: string): Api {
     auth: { storage: AsyncStorage, persistSession: true, autoRefreshToken: true, flowType: 'pkce', detectSessionInUrl: inBrowserTab },
     global: { fetch: fetchInTime },
   });
-  const listeners = new Set<(me: Me | null) => void>();
+  const listeners = new Set<(me: Me | null | undefined) => void>();
+  const who = createWho<User, Me>(loadMe, (me) => listeners.forEach((cb) => cb(me)));
 
   async function run<T = any>(query: Reply): Promise<T> {
     const { data, error } = await query;
@@ -40,19 +42,18 @@ export function createSupabaseApi(url: string, key: string): Api {
   async function uid(): Promise<string> {
     const { data } = await db.auth.getSession();
     if (!data.session) throw new Error('not_signed_in');
+    who.check(data.session.user); // lists and the details on the screen always belong to the same person
     return data.session.user.id;
   }
   async function loadMe(user: User): Promise<Me> {
-    const { data } = await db.from('profiles').select('name, private_details(gender, born), suspensions(created_at)').eq('id', user.id).maybeSingle();
+    const { data } = await db.from('profiles').select('name, private_details(gender, born), suspensions(created_at), admins(id)').eq('id', user.id).maybeSingle();
     const details = data?.private_details as Row | null | undefined;
     const phone = user.phone ? `+${user.phone.replace(/^\+/, '')}` : null;
-    return { id: user.id, name: data?.name ?? '', email: user.email || null, phone, since: user.created_at, gender: details?.gender ?? null, born: details?.born ?? null, suspended: !!data?.suspensions };
+    return { id: user.id, name: data?.name ?? '', email: user.email || null, phone, since: user.created_at, gender: details?.gender ?? null, born: details?.born ?? null, suspended: !!data?.suspensions, admin: !!data?.admins };
   }
   async function refreshMe() {
     const { data } = await db.auth.getUser();
-    if (!data.user) return;
-    const me = await loadMe(data.user);
-    listeners.forEach((cb) => cb(me));
+    if (data.user) await who.follow(data.user);
   }
 
   /** Saves a new row that carries its own id. If an earlier try already saved it, that is fine too. Resolves false then. */
@@ -109,9 +110,11 @@ export function createSupabaseApi(url: string, key: string): Api {
     onAuth(cb) {
       listeners.add(cb);
       const { data } = db.auth.onAuthStateChange((event, session) => {
-        if (event === 'TOKEN_REFRESHED') return;
         // Supabase holds a lock during this callback, so query after it returns.
-        setTimeout(async () => cb(session ? await loadMe(session.user) : null), 0);
+        setTimeout(() => {
+          if (session && event === 'TOKEN_REFRESHED') who.check(session.user);
+          else void who.follow(session?.user ?? null);
+        }, 0);
       });
       return () => {
         listeners.delete(cb);
@@ -120,13 +123,15 @@ export function createSupabaseApi(url: string, key: string): Api {
     },
 
     async signInWith(provider) {
+      // Google otherwise picks the last account by itself. This always lets the person choose.
+      const queryParams = provider === 'google' ? { prompt: 'select_account' } : undefined;
       if (provider === 'apple' && Platform.OS === 'ios') return appleOnIphone();
       if (inBrowserTab) {
-        await run(db.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } }));
+        await run(db.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin, queryParams } }));
         return true; // the page is now leaving for Google or Apple
       }
       const { url: page } = await run<{ url: string }>(
-        db.auth.signInWithOAuth({ provider, options: { redirectTo: APP_REDIRECT, skipBrowserRedirect: true } }),
+        db.auth.signInWithOAuth({ provider, options: { redirectTo: APP_REDIRECT, skipBrowserRedirect: true, queryParams } }),
       );
       let back: string | null;
       if (desktop) back = await desktop.signIn(page);
@@ -314,11 +319,36 @@ export function createSupabaseApi(url: string, key: string): Api {
     },
     markRead: (chatId) => run(db.rpc('mark_read', { chat: chatId })),
     onMessage(chatId, cb) {
+      // New messages arrive live. When there is no live connection (bad internet, or the server has too many), look every few seconds.
+      let live = false;
+      let since: string | null = null;
+      const look = setInterval(async () => {
+        if (live) return;
+        try {
+          let query = db.from('messages').select('*').eq('chat_id', chatId);
+          if (since) query = query.gt('created_at', since);
+          const found = (await rows(query.order('created_at', { ascending: false }).limit(10))).reverse();
+          if (found.length) since = found[found.length - 1].created_at;
+          found.forEach((r) => cb(toMessage(r)));
+        } catch {} // still no internet: the next look tries again
+      }, 8_000);
       const channel = db
         .channel(`chat-${chatId}-${Crypto.randomUUID()}`)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${chatId}` }, (p) => cb(toMessage(p.new)))
-        .subscribe();
-      return () => void db.removeChannel(channel);
+        .subscribe((state) => (live = state === 'SUBSCRIBED'));
+      return () => {
+        clearInterval(look);
+        void db.removeChannel(channel);
+      };
+    },
+
+    async allPosts({ q, skip, take }) {
+      const found = await rows(db.rpc('all_posts', { q: q.trim() || null, skip, take }));
+      return found.map((r) => ({ kind: r.kind, id: r.id, title: r.title, description: r.description, category: r.category, photos: photoUrls(r.photos), area: r.area, status: r.status, createdAt: r.created_at, ownerName: r.owner_name, reports: r.reports }));
+    },
+    async deleteAnyPost(kind, id) {
+      const photos = await run<string[]>(db.rpc('admin_delete_post', { kind, post: id }));
+      await removePhotos(photos).catch(() => {});
     },
 
     report: (kind, id, reason) => run(db.rpc('report', { kind, target: id, why: reason })),

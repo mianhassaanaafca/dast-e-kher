@@ -16,7 +16,7 @@ type DemoChat = Omit<Chat, 'otherName' | 'lastBody' | 'lastKind' | 'lastAt'>;
 
 export function createDemoApi(): Api {
   let me: Me | null = null;
-  const listeners = new Set<(me: Me | null) => void>();
+  const listeners = new Set<(me: Me | null | undefined) => void>();
   const messageListeners = new Map<string, Set<(m: Message) => void>>();
   const blockedIds = new Set<string>();
 
@@ -48,7 +48,7 @@ export function createDemoApi(): Api {
     me = value;
     listeners.forEach((cb) => cb(value));
   };
-  const signIn = (part: Partial<Me>) => setMe({ id: ME, name: '', email: null, phone: null, since: new Date().toISOString(), gender: null, born: null, suspended: false, ...part });
+  const signIn = (part: Partial<Me>) => setMe({ id: ME, name: '', email: null, phone: null, since: new Date().toISOString(), gender: null, born: null, suspended: false, admin: true, ...part });
   const find = <T extends { id: string }>(list: T[], id: string) => {
     const found = list.find((x) => x.id === id);
     if (!found) throw new Error('not_allowed');
@@ -231,6 +231,23 @@ export function createDemoApi(): Api {
       const set = messageListeners.get(chatId) ?? new Set();
       messageListeners.set(chatId, set.add(cb));
       return () => void set.delete(cb);
+    },
+
+    async allPosts({ q, skip, take }) {
+      await wait();
+      const word = q.trim().toLowerCase();
+      const all = [
+        ...items.map((i) => ({ ...i, kind: 'item' as const, ownerName: nameOf(i.owner), reports: i.id === 's6' ? 2 : 0 })),
+        ...needs.map((n) => ({ ...n, kind: 'need' as const, status: 'open' as const, photos: [], ownerName: n.userName, reports: 0 })),
+      ];
+      return all
+        .filter((p) => `${p.title} ${p.description} ${p.area} ${p.ownerName}`.toLowerCase().includes(word))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(skip, skip + take);
+    },
+    async deleteAnyPost(kind, id) {
+      if (kind === 'item') items = items.filter((i) => i.id !== id);
+      else needs = needs.filter((n) => n.id !== id);
     },
 
     report: wait as Api['report'],

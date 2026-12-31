@@ -98,6 +98,7 @@ export default function Account() {
       )}
 
       <Group title={t('settings')}>
+        {me?.admin && <Row icon="shield-checkmark-outline" label={t('allPosts')} value={t('masterAccount')} to="/manage" />}
         <Row icon="location-outline" label={t('location')} value={place?.area} to="/location" />
         <Row icon="language-outline" label={t('language')} value={lang === 'en' ? 'English' : 'اردو'} action={lang === 'en' ? 'اردو' : 'English'} onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} />
         {me && <Row icon="ban-outline" label={t('blockedPeople')} to="/blocked" />}

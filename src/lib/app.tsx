@@ -47,8 +47,10 @@ export function AppProvider({ children, onReady }: { children: ReactNode; onRead
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const person = useRef<string>(undefined);
   useEffect(() => api.onAuth((now) => {
-    if (!now) kept.clear(); // the next person on this device starts with nothing
+    if (now?.id !== person.current) kept.clear(); // the next person on this device starts with nothing
+    person.current = now?.id;
     setMe(now);
   }), []);
   useEffect(() => {

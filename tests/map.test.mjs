@@ -5,7 +5,7 @@ import { TILE, drag, tiles, toPosition, toView, zoomBy } from '../src/lib/map.ts
 const near = (a, b, by) => assert.ok(Math.abs(a - b) < by, `${a} is not near ${b}`);
 
 test('a place on the map turns back into the same position', () => {
-  for (const [lat, lng] of [[32.33, 74.35], [24.86, 67], [35.92, 74.31]]) {
+  for (const [lat, lng] of [[32.33, 74.35], [24.86, 67], [35.92, 74.31], [51.5, -0.12], [-33.87, 151.2], [21.3, -157.86]]) {
     const back = toPosition(toView(lat, lng, 12));
     near(back.lat, lat, 1e-6);
     near(back.lng, lng, 1e-6);
@@ -32,13 +32,16 @@ test('the pictures cover the whole screen without gaps, and no more than needed'
   }
 });
 
-test('dragging right shows what is to the west; the map stays on Pakistan and within its zoom', () => {
+test('dragging right shows what is to the west; the map goes round the world and stays within its zoom', () => {
   const start = toView(31.5, 74.3, 10);
   assert.ok(toPosition(drag(start, 100, 0)).lng < 74.3);
   assert.ok(toPosition(drag(start, 0, 100)).lat > 31.5);
-  const far = toPosition(drag(start, -1e7, -1e7));
-  near(far.lng, 77.5, 1e-6);
-  near(far.lat, 23.5, 1e-6);
+  const south = toPosition(drag(start, 0, -1e9));
+  assert.ok(south.lat < -84 && south.lat > -86);
+  // Past the date line: from Fiji eastwards to Samoa.
+  const samoa = toPosition(drag(toView(-14, 179, 8), -(9 / 360) * TILE * 2 ** 8, 0));
+  near(samoa.lng, -172, 1e-6);
+  for (const tile of tiles(toView(80, 179.9, 2), 1500, 900)) assert.match(tile.url, /\/2\/[0-3]\/[0-3]\.png$/); // never asks for pictures that do not exist
   assert.equal(zoomBy(start, 99).zoom, 15);
-  assert.equal(zoomBy(start, -99).zoom, 5);
+  assert.equal(zoomBy(start, -99).zoom, 2);
 });

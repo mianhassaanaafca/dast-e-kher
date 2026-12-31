@@ -30,7 +30,7 @@ export default function ItemScreen() {
 
   const deletePost = useDeletePost();
   const remove = async () => {
-    if (await deletePost('item', id)) router.replace('/account');
+    if (await deletePost('item', id, !data?.mine)) router.replace(data?.mine ? '/account' : '/');
   };
 
   if (!data) return <Screen title="">{failed ? <Loading failed retry={reload} /> : <Skeleton kind="post" />}</Screen>;
@@ -40,7 +40,7 @@ export default function ItemScreen() {
   return (
     <Screen
       title={item.title}
-      right={mine ? <DeleteButton title={item.title} onPress={remove} /> : <ReportButton kind="item" id={id} user={item.owner} name={item.ownerName} />}>
+      right={mine || me?.admin ? <DeleteButton title={item.title} onPress={remove} /> : <ReportButton kind="item" id={id} user={item.owner} name={item.ownerName} />}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {(item.photos.length ? item.photos : [undefined]).map((uri, i) => (
           <Photo key={uri ?? i} uri={uri} category={item.category} label={item.title} iconSize={80} style={{ width: 300, height: 300, borderRadius: 14 }} />

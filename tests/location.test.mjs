@@ -12,11 +12,15 @@ registerHooks({
   resolve(name, context, next) {
     if (name === 'react-native') return { url: fake('export const { Platform } = globalThis.fakes;'), shortCircuit: true };
     if (name === 'expo-location') return { url: fake(`export const Accuracy = { Balanced: 3, High: 4 };${names.map((n) => `export const ${n} = (o) => globalThis.fakes.phone.${n}(o);`).join('')}`), shortCircuit: true };
-    if (name === './places') return next('./places.ts', context);
+    if (name === './places' || name === './world') return next(`${name}.ts`, context);
     if (name === './places.json') return { ...next(name, context), importAttributes: { type: 'json' } };
     return next(name, context);
   },
 });
+// OpenStreetMap's place service. A test sets `osm` to what it answers.
+let osm = () => ({ error: 'nothing here' });
+const sent = [];
+globalThis.fetch = async (url) => { sent.push(String(url)); return { ok: true, json: async () => osm(String(url)) }; };
 const { findMe, exactPosition } = await import('../src/lib/location.ts');
 
 const DASKA = { latitude: 32.3338, longitude: 74.3521 };
@@ -78,8 +82,6 @@ test('phone: says what is wrong', async () => {
   assert.equal((await overTime(5, () => findMe('en'))).error, 'location_off');
   setUp({ getCurrentPositionAsync: never });
   assert.equal((await overTime(60, () => findMe('en'))).error, 'location');
-  setUp({ getCurrentPositionAsync: async () => ({ coords: { latitude: 51.5, longitude: -0.1 } }) });
-  assert.equal((await overTime(5, () => findMe('en'))).error, 'location_far');
 });
 
 test('sending an exact position never uses an old or rough one', async () => {
@@ -110,4 +112,37 @@ test('browser: waits for a slow answer, tries twice, and knows a refusal from a 
   assert.equal(times, 1);
   browser('granted', () => {});
   assert.equal((await overTime(60, () => findMe('en'))).error, 'location');
+});
+
+test('anywhere in the world: a town and country instead of a tehsil', async () => {
+  Platform.OS = 'android';
+  const at = (latitude, longitude) => ({ getCurrentPositionAsync: async () => ({ coords: { latitude, longitude } }) });
+  setUp({ ...at(51.50735, -0.12776), reverseGeocodeAsync: async () => [{ district: null, city: 'London', region: 'England', country: 'United Kingdom', isoCountryCode: 'GB' }] });
+  assert.deepEqual((await overTime(5, () => findMe('en'))).value, { area: 'London, England, United Kingdom', lat: 51.51, lng: -0.13 });
+  // Amritsar is close to Lahore, but it is not in Pakistan.
+  osm = () => ({ name: 'Amritsar', address: { state: 'Punjab', country: 'India', country_code: 'in' }, lat: '31.63', lon: '74.87' });
+  setUp(at(31.6340, 74.8723));
+  sent.length = 0;
+  assert.deepEqual((await overTime(5, () => findMe('en'))).value, { area: 'Amritsar, Punjab, India', lat: 31.63, lng: 74.87 });
+  assert.match(sent[0], /lat=31\.63&lon=74\.87&/); // only the rough position is sent
+});
+
+test('the place service being away does not stop anyone', async () => {
+  osm = () => { throw new Error('away'); };
+  setUp();
+  assert.equal((await overTime(5, () => findMe('en'))).value?.tehsil, 'Daska');
+  setUp({ getCurrentPositionAsync: async () => ({ coords: { latitude: -33.87, longitude: 151.21 } }) });
+  assert.deepEqual((await overTime(5, () => findMe('en'))).value, { area: '', lat: -33.87, lng: 151.21 }); // the person types the area
+});
+
+test('town search: Pakistan gets its tehsil, doubles go, and strange input is sent safely', async () => {
+  const { searchWorld, toWorldPlace } = await import('../src/lib/world.ts');
+  const row = (name, country, country_code, lat, lon) => ({ name, lat, lon, address: { country, country_code } });
+  osm = () => [row('Dubai', 'United Arab Emirates', 'ae', '25.2647', '55.2924'), row('Dubai', 'United Arab Emirates', 'ae', '25.2', '55.3'), row('Daska', 'Pakistan', 'pk', '32.33', '74.35')];
+  sent.length = 0;
+  const spots = await searchWorld(' a&limit=999#x ', 'en');
+  assert.match(sent[0], /q=a%26limit%3D999%23x&/);
+  assert.deepEqual(spots.map((s) => toWorldPlace(s, 'en')), [{ area: 'Dubai, United Arab Emirates', lat: 25.26, lng: 55.29 }, { area: 'Daska, Sialkot', district: 'Sialkot', tehsil: 'Daska', lat: 32.33, lng: 74.35 }]);
+  osm = () => { throw new Error('away'); };
+  await assert.rejects(searchWorld('Dubai', 'en'), /place_search/);
 });

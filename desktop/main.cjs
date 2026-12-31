@@ -10,7 +10,7 @@ const SCHEME = 'dastekher';
 const RULES = [
   "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:", "worker-src 'self' blob:", "manifest-src 'self'",
   "img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org", "media-src 'self' blob: https://*.supabase.co",
-  "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
+  "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
 ].join('; ');
 let win = null;
 let finishSignIn = null;
@@ -76,7 +76,7 @@ else {
     });
 
     // The map's owner asks every app to say who it is.
-    session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*'] }, ({ requestHeaders }, send) => {
+    session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*', 'https://nominatim.openstreetmap.org/*'] }, ({ requestHeaders }, send) => {
       send({ requestHeaders: { ...requestHeaders, 'User-Agent': 'Dast-e-kher/1.0 (+https://dastekher.vercel.app)' } });
     });
 

@@ -21,7 +21,7 @@ npm run typecheck
 
 ## 1. Backend (Supabase)
 
-1. Create a project at supabase.com. Open **SQL Editor**, and run each file in `supabase/migrations` once, in order. Every night the database keeps a copy of its tables for 7 days, to undo mistakes; `0009` explains how to bring rows back. It is not a copy outside Supabase.
+1. Create a project at supabase.com. Open **SQL Editor**, and run each file in `supabase/migrations` once, in order. Every night the database keeps a copy of its tables for 7 days, to undo mistakes; `0009` explains how to bring rows back. It is not a copy outside Supabase. From 200 MB it keeps 2 nights and from 400 MB none, because the free plan stops at 500 MB: move to a paid plan before then.
    Then deploy `supabase/functions/delete-old-chat-files` as an Edge Function with JWT checking off, and start its hourly timer (use your own project address):
    ```sql
    create extension if not exists pg_cron;
@@ -92,6 +92,7 @@ The stores remain possible later: use `eas.json` with `--profile production`, an
 - Male or female and the date of birth are in the table `private_details`. People save them once; to correct a mistake, change the row there.
 - `src/lib/places.json` holds every province, district and tehsil. Tehsils without a known position use their district's.
 - Reports: Supabase → Table editor → `reports`. Three different people reporting a post hides it automatically. To restore it, set its `status` back and mark the reports `resolved`.
+- Master account: `supabase/migrations/0010_admins.sql` says how to add or remove one. In the app it has Account → All posts, and a Delete button on every post.
 - Three different people reporting a person or that person's posts suspends the account. To lift it, mark those reports `resolved` and delete the person's row in `suspensions`. The terms promise a review within 24 hours.
 - Add local-language words to `banned_words`. The starting list is short.
 - To remove a person, delete them in Authentication → Users.

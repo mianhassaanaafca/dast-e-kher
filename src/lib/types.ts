@@ -7,7 +7,7 @@ export type Category = (typeof CATEGORIES)[number];
 export const CONDITIONS = ['new', 'good', 'used', 'repair'] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
-/** `district` and `tehsil` are English names from places.json. `area` is what the person typed and may be more exact. */
+/** `district` and `tehsil` are English names from places.json, only in Pakistan. `area` is what the person typed and may be more exact. */
 export type Place = { area: string; lat: number; lng: number; district?: string; tehsil?: string };
 export type Gender = 'male' | 'female';
 export const AUDIENCES = ['both', 'male', 'female'] as const;
@@ -15,7 +15,7 @@ export type Audience = (typeof AUDIENCES)[number];
 export type Provider = 'google' | 'apple';
 export type Contact = { kind: 'email' | 'phone'; value: string };
 /** The signed-in person. Email and phone come from the private login system, never from a public table. */
-export type Me = { id: string; name: string; email: string | null; phone: string | null; since: string; gender: Gender | null; born: string | null; suspended: boolean };
+export type Me = { id: string; name: string; email: string | null; phone: string | null; since: string; gender: Gender | null; born: string | null; suspended: boolean; /** Can see and delete every post. */ admin: boolean };
 
 export type Item = {
   id: string;
@@ -55,6 +55,9 @@ export type Need = {
   distanceKm: number;
 };
 
+/** Any post, as the master account sees it. */
+export type AnyPost = Pick<Item, 'id' | 'title' | 'description' | 'category' | 'photos' | 'area' | 'ownerName' | 'createdAt'> & { kind: 'item' | 'need'; status: Item['status'] | 'open'; reports: number };
+
 export type Ask = { id: string; userId: string; userName: string; note: string; status: 'pending' | 'chosen' | 'declined' };
 export type MyAsk = { id: string; itemId: string; title: string; category: Category; photos: string[]; status: Ask['status']; itemStatus: Item['status'] };
 
@@ -84,7 +87,8 @@ export type ReportKind = 'item' | 'need' | 'user';
 export interface Api {
   /** True when running on built-in sample data instead of a real backend. */
   demo: boolean;
-  onAuth(cb: (me: Me | null) => void): () => void;
+  /** null: nobody is signed in. undefined: another person has just signed in and is being loaded. */
+  onAuth(cb: (me: Me | null | undefined) => void): () => void;
   /** Resolves false when the person closed the Google or Apple window. */
   signInWith(provider: Provider): Promise<boolean>;
   sendCode(to: Contact): Promise<void>;
@@ -139,6 +143,10 @@ export interface Api {
   fileUrl(file: string): Promise<string>;
   markRead(chatId: string): Promise<void>;
   onMessage(chatId: string, cb: (m: Message) => void): () => void;
+
+  /** For the master account only: every post, newest first, and deleting any of them. */
+  allPosts(query: { q: string } & Part): Promise<AnyPost[]>;
+  deleteAnyPost(kind: AnyPost['kind'], id: string): Promise<void>;
 
   report(kind: ReportKind, id: string, reason: string): Promise<void>;
   block(userId: string): Promise<void>;

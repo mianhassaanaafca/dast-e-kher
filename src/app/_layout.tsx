@@ -11,7 +11,7 @@ import { useUpdateChecks } from '../lib/update';
 
 SplashScreen.preventAutoHideAsync();
 const showApp = () => void SplashScreen.hideAsync();
-const MEMBERS_ONLY = ['(tabs)', 'location', 'item/[id]', 'chat/[id]', 'give', 'new-need', 'report', 'blocked', 'edit-name', 'edit-contact'];
+const MEMBERS_ONLY = ['(tabs)', 'location', 'item/[id]', 'chat/[id]', 'give', 'new-need', 'report', 'blocked', 'edit-name', 'edit-contact', 'manage'];
 
 export { AppCrash as ErrorBoundary };
 /** One screen that fails does not take the rest down. */
