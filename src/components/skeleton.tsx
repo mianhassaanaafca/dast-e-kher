@@ -3,7 +3,7 @@ import { Animated, Platform, View, type DimensionValue } from 'react-native';
 import { useApp } from '../lib/app';
 import { C, styles } from './ui';
 
-const SHAPE = '#EAE3E9';
+const SHAPE = '#E1E8F1';
 const Bar = ({ width, height = 14 }: { width: DimensionValue; height?: number }) => <View style={{ width, height, borderRadius: 6, backgroundColor: SHAPE }} />;
 
 /** Grey shapes where the content will be, so that the screen is never empty while it loads. */

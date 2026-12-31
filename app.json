@@ -19,7 +19,7 @@
     "android": {
       "package": "com.dastekher.app",
       "adaptiveIcon": {
-        "backgroundColor": "#A3154A",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -36,7 +36,7 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-apple-authentication",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#A3154A" }],
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#FFFFFF" }],
       ["expo-location", {
         "locationWhenInUsePermission": "Dast-e-kher uses your location to show free items near you. Others see only a rough area, unless you send your location in a chat.",
         "locationAlwaysAndWhenInUsePermission": false,

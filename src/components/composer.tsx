@@ -111,7 +111,7 @@ export function Composer({ chatId, otherName, onText, onSent }: { chatId: string
       <View style={[styles.row, { gap: 4, alignItems: 'flex-end' }]}>
         <IconButton icon={adding ? 'close' : 'add'} label={t(adding ? 'close' : 'addToChat')} color={C.primary} onPress={() => setAdding(!adding)} />
         <TextInput
-          value={text} onChangeText={setText} placeholder={t('writeMessage')} accessibilityLabel={t('writeMessage')} placeholderTextColor="#85747F"
+          value={text} onChangeText={setText} placeholder={t('writeMessage')} accessibilityLabel={t('writeMessage')} placeholderTextColor={C.hint}
           multiline rows={1} maxLength={1000} submitBehavior="submit" onSubmitEditing={send}
           style={[styles.input, { flex: 1, minWidth: 0, maxHeight: 120, textAlign: rtl ? 'right' : 'left' }]}
         />

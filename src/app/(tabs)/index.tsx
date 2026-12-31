@@ -31,7 +31,7 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1 }}>
-      <PlaceBar right={<Button label={t('give')} icon="gift" onPress={give} style={{ minHeight: 44 }} />} />
+      <PlaceBar right={<Button kind="give" label={t('give')} icon="gift" onPress={give} style={{ minHeight: 44 }} />} />
       <FlatList
         key={columns}
         data={failed ? [] : rows}
@@ -51,7 +51,7 @@ export default function Home() {
                 onChangeText={setTyped}
                 placeholder={t('search')}
                 accessibilityLabel={t('search')}
-                placeholderTextColor="#85747F"
+                placeholderTextColor={C.hint}
                 returnKeyType="search"
                 style={[styles.input, { backgroundColor: C.surface, borderColor: C.line, paddingStart: 44, textAlign: rtl ? 'right' : 'left' }]}
               />
@@ -67,7 +67,7 @@ export default function Home() {
         ListFooterComponent={failed ? undefined : <MoreRows adding={adding} stuck={stuck} more={more} />}
         ListEmptyComponent={
           failed ? <Loading failed retry={reload} /> : !rows ? <Skeleton kind="grid" columns={columns} /> : (
-            <Empty icon="gift-outline" title={t('noItems')} hint={t('noItemsHint')} action={<Button label={t('giveTitle')} onPress={give} />} />
+            <Empty icon="gift-outline" title={t('noItems')} hint={t('noItemsHint')} action={<Button kind="give" label={t('giveTitle')} onPress={give} />} />
           )
         }
         renderItem={({ item }) => (

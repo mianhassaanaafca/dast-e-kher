@@ -7,15 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../lib/app';
 import { CATEGORIES, type Category } from '../lib/types';
 
+/** The blue and green of the logo. White text is readable on `primary` and `green`, dark text on `accent`. */
 export const C = {
-  primary: '#A3154A', primarySoft: '#FBE7EE', accent: '#F6B420', ink: '#2A1520', muted: '#6B5A67',
-  line: '#E6DEE5', surface: '#F8F5F8', white: '#FFFFFF', danger: '#B3261E', ok: '#0B6B5D', okSoft: '#DDF3EE',
+  primary: '#0A3D8F', primarySoft: '#E5EFFC', accent: '#A5DB2E', green: '#34790A', ink: '#10213F', muted: '#53617A',
+  line: '#DCE4EE', border: '#A6B4C8', hint: '#66748A', surface: '#F4F8FC', white: '#FFFFFF', danger: '#B3261E', ok: '#2C6A08', okSoft: '#E6F5CF',
 };
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const CATEGORY_LOOK: Record<Category, { icon: IconName; bg: string; fg: string }> = {
-  clothes: { icon: 'shirt', bg: '#FBE7EE', fg: '#A3154A' },
-  books: { icon: 'book', bg: '#E4EAFB', fg: '#2F4BA0' },
+  clothes: { icon: 'shirt', bg: '#E5EFFC', fg: '#0A3D8F' },
+  books: { icon: 'book', bg: '#DDF1F7', fg: '#0B5C78' },
   furniture: { icon: 'bed', bg: '#FDF0CF', fg: '#7A5200' },
   electronics: { icon: 'tv', bg: '#DDF3EE', fg: '#0B6B5D' },
   kitchen: { icon: 'restaurant', bg: '#FDE6DA', fg: '#9A3B0E' },
@@ -24,7 +25,7 @@ const CATEGORY_LOOK: Record<Category, { icon: IconName; bg: string; fg: string }
   building: { icon: 'hammer', bg: '#FDF0CF', fg: '#7A5200' },
   food: { icon: 'nutrition', bg: '#FDE6DA', fg: '#9A3B0E' },
   pets: { icon: 'paw', bg: '#EFE5FA', fg: '#6A3AA2' },
-  other: { icon: 'cube', bg: '#ECE7EB', fg: '#5A4A56' },
+  other: { icon: 'cube', bg: '#E8ECF2', fg: '#475569' },
 };
 
 export function Icon({ name, size = 22, color = C.ink }: { name: IconName; size?: number; color?: string }) {
@@ -54,7 +55,7 @@ export function T({ children, size = 'body', bold, color = C.ink, center, lines,
 }
 
 type ButtonProps = {
-  label: string; onPress(): unknown; kind?: 'primary' | 'outline' | 'quiet' | 'danger' | 'black';
+  label: string; onPress(): unknown; kind?: 'primary' | 'give' | 'outline' | 'quiet' | 'danger' | 'black';
   icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle>;
 };
 /** A file to download. On the web it is a real link in the same page: browsers inside apps such as WhatsApp block new windows. */
@@ -66,7 +67,7 @@ export function DownloadButton({ label, url }: { label: string; url: string }) {
       accessibilityLabel={label}
       onPress={web ? undefined : () => Linking.openURL(url)}
       {...(web ? { href: url } : null)}
-      style={({ pressed }) => [styles.button, { backgroundColor: C.white, borderColor: '#B9A9B5', opacity: pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [styles.button, { backgroundColor: C.white, borderColor: C.border, opacity: pressed ? 0.8 : 1 }]}>
       <Icon name="download-outline" size={20} />
       <T bold center style={{ flexShrink: 1 }}>{label}</T>
     </Pressable>
@@ -79,7 +80,8 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, style
   const off = disabled || busy;
   const look = {
     primary: { bg: C.primary, fg: C.white, border: C.primary },
-    outline: { bg: C.white, fg: C.ink, border: '#B9A9B5' },
+    give: { bg: C.green, fg: C.white, border: C.green },
+    outline: { bg: C.white, fg: C.ink, border: C.border },
     quiet: { bg: 'transparent', fg: C.primary, border: 'transparent' },
     danger: { bg: C.white, fg: C.danger, border: C.danger },
     black: { bg: '#000000', fg: C.white, border: '#000000' },
@@ -117,11 +119,11 @@ export function Field({ label, hint, error, style, ...input }: { label: string; 
       <T bold>{label}</T>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor="#85747F"
+        placeholderTextColor={C.hint}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         {...input}
-        style={[styles.input, { textAlign: rtl && !ltr ? 'right' : 'left', borderColor: error ? C.danger : focused ? C.primary : '#B9A9B5' }, input.multiline && { minHeight: 96, textAlignVertical: 'top' }, style]}
+        style={[styles.input, { textAlign: rtl && !ltr ? 'right' : 'left', borderColor: error ? C.danger : focused ? C.primary : C.border }, input.multiline && { minHeight: 96, textAlignVertical: 'top' }, style]}
       />
       {error ? <T size="small" color={C.danger}>{error}</T> : hint ? <T size="small" color={C.muted}>{hint}</T> : null}
     </View>
@@ -237,7 +239,7 @@ export const styles = StyleSheet.create({
   button: { minHeight: 48, paddingHorizontal: 18, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 48, borderWidth: 1.5, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11, fontSize: 16, color: C.ink, backgroundColor: C.white },
-  chip: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: '#CDBFCA', borderRadius: 19, paddingHorizontal: 13, backgroundColor: C.white },
+  chip: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: '#C2CDDB', borderRadius: 19, paddingHorizontal: 13, backgroundColor: C.white },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   notice: { flexDirection: 'row', gap: 10, backgroundColor: '#FDF0CF', borderRadius: 10, padding: 12, alignItems: 'flex-start' },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingBottom: 6, borderBottomWidth: 1, borderBottomColor: C.line },

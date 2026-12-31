@@ -68,7 +68,7 @@ export function MapPicker({ start, onPick, onClose }: { start: Place | null; onP
           <IconButton icon="close" label={t('close')} onPress={onClose} />
           <T size="lead" bold heading lines={1} style={{ flex: 1 }}>{t('moveMap')}</T>
         </View>
-        <View style={{ flex: 1, direction: 'ltr', overflow: 'hidden', backgroundColor: '#E8E4E0' }} onLayout={(e) => setSize(e.nativeEvent.layout)}>
+        <View style={{ flex: 1, direction: 'ltr', overflow: 'hidden', backgroundColor: '#E3E9F0' }} onLayout={(e) => setSize(e.nativeEvent.layout)}>
           <View accessibilityLabel={t('map')} style={[StyleSheet.absoluteFill, MAP_ONLY]} {...gestures.panHandlers} {...wheel}>
             {size.width > 0 && tiles(view, size.width, size.height).map((tile) => (
               <Image key={tile.key} source={{ uri: tile.url, headers: HEADERS }} cachePolicy="disk" onLoad={() => setPictures('ok')} onError={() => setPictures((p) => (p === 'ok' ? p : 'failed'))}

@@ -15,7 +15,7 @@ export function ConfirmBox() {
   };
   return (
     <Modal transparent visible onRequestClose={() => close(false)}>
-      <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: 'rgba(42, 21, 32, 0.55)' }}>
+      <View style={{ flex: 1, direction: rtl ? 'rtl' : 'ltr', alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: 'rgba(16, 33, 63, 0.55)' }}>
         <View role="alertdialog" aria-label={question.message} style={{ width: '100%', maxWidth: 420, gap: 20, padding: 20, borderRadius: 14, backgroundColor: C.white }}>
           <T size="lead">{question.message}</T>
           <View style={{ gap: 10 }}>

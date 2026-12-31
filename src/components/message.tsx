@@ -31,7 +31,7 @@ export function Bubble({ message: m, mine, onRetry }: { message: Message; mine: 
         : m.kind === 'video' ? <VideoPart file={m.file!} />
         : m.kind === 'voice' ? <VoicePart file={m.file!} seconds={m.seconds ?? 0} color={text} />
         : <LocationPart lat={m.lat!} lng={m.lng!} color={text} />}
-      <T size="small" color={mine ? '#F6D5E1' : C.muted}>{m.state ? t(m.state === 'failed' ? 'notSent' : 'sending') : new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</T>
+      <T size="small" color={mine ? '#CFE0F7' : C.muted}>{m.state ? t(m.state === 'failed' ? 'notSent' : 'sending') : new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</T>
     </Pressable>
   );
 }

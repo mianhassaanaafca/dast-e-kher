@@ -25,7 +25,7 @@ export function Decision({ item, ask, talking, reload }: { item: Item; ask: Ask;
         </>
       )}
       {item.status === 'available' && (
-        <Button label={t('choose', { n: ask.userName })} icon="gift" onPress={() => act(t('chooseSure', { n: ask.userName }), t('choose', { n: ask.userName }), () => api.choose(ask.id))} />
+        <Button kind="give" label={t('choose', { n: ask.userName })} icon="gift" onPress={() => act(t('chooseSure', { n: ask.userName }), t('choose', { n: ask.userName }), () => api.choose(ask.id))} />
       )}
       {item.status === 'reserved' && chosen && (
         <View style={styles.wrap}>
