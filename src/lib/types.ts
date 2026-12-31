@@ -75,7 +75,7 @@ export type Message = {
 export type ChatFile = { kind: 'photo' | 'video' | 'voice'; uri: string; type: string; seconds?: number };
 
 /** A distance in km, or everything in the person's own tehsil or district. */
-export type Within = number | 'tehsil' | 'district';
+export type Within = number | 'tehsil' | 'district' | 'everywhere';
 export type ItemQuery = { place: Place; within: Within; category: Category | null; q: string; byDistance: boolean };
 /** Which part of a long list: how many to leave out, and how many to get. */
 export type Part = { skip: number; take: number };

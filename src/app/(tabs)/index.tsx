@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, TextInput, View, useWindowDimensions } from 'react-native';
-import { Filters, PlaceBar, useFilters, useWhere } from '../../components/nearby';
+import { Filters, PlaceBar, SeeEverywhere, useFilters, useWhere } from '../../components/nearby';
 import { Skeleton } from '../../components/skeleton';
 import { Button, C, Chip, Empty, Icon, Loading, MoreRows, Photo, STATUS_TONE, T, Tag, styles } from '../../components/ui';
 import { UpdateNotice } from '../../components/update';
@@ -67,7 +67,7 @@ export default function Home() {
         ListFooterComponent={failed ? undefined : <MoreRows adding={adding} stuck={stuck} more={more} />}
         ListEmptyComponent={
           failed ? <Loading failed retry={reload} /> : !rows ? <Skeleton kind="grid" columns={columns} /> : (
-            <Empty icon="gift-outline" title={t('noItems')} hint={t('noItemsHint')} action={<Button kind="give" label={t('giveTitle')} onPress={give} />} />
+            <Empty icon="gift-outline" title={t('noItems')} hint={t('noItemsHint')} action={<View style={{ gap: 12 }}><SeeEverywhere filters={filters} /><Button kind="give" label={t('giveTitle')} onPress={give} /></View>} />
           )
         }
         renderItem={({ item }) => (

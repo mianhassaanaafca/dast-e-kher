@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../lib/app';
-import { C, CategoryPicker, Chip, Icon, T, styles } from './ui';
+import { Button, C, CategoryPicker, Chip, Icon, T, styles } from './ui';
 import { districtName, tehsilName } from '../lib/places';
 import type { Category, Within } from '../lib/types';
 
@@ -34,7 +34,7 @@ export function useFilters() {
   const [category, setCategory] = useState<Category | null>(null);
   const [chosen, setWithin] = useState<Within | null>(null);
   const [km, setKm] = useState(10);
-  const within: Within = chosen !== null && (typeof chosen === 'number' || place?.district) ? chosen : place?.district ? 'district' : km;
+  const within: Within = chosen !== null && (typeof chosen === 'number' || chosen === 'everywhere' || place?.district) ? chosen : place?.district ? 'district' : km;
   return { category, setCategory, within, setWithin, km, setKm };
 }
 
@@ -57,11 +57,18 @@ export function Filters({ filters, children }: { filters: ReturnType<typeof useF
             <Chip label={t('inDistrict', { n: districtName(place.district, lang) })} on={within === 'district'} onPress={() => setWithin('district')} />
           </>
         )}
-        <Chip icon="navigate" label={t('within', { n: km })} on={byKm && !!place?.district} onPress={distance} />
+        <Chip icon="navigate" label={t('within', { n: km })} on={byKm} onPress={distance} />
+        <Chip icon="globe-outline" label={t('everywhere')} on={within === 'everywhere'} onPress={() => setWithin('everywhere')} />
         {children}
       </View>
     </View>
   );
+}
+
+/** For an empty list: looks everywhere instead of nearby. */
+export function SeeEverywhere({ filters }: { filters: ReturnType<typeof useFilters> }) {
+  const { t } = useApp();
+  return filters.within === 'everywhere' ? null : <Button kind="outline" icon="globe-outline" label={t('seeEverywhere')} onPress={() => filters.setWithin('everywhere')} />;
 }
 
 /** Where a post is, for lists: its tehsil, and a rough distance when it is not in the person's own tehsil. */

@@ -70,8 +70,8 @@ export function createSupabaseApi(url: string, key: string): Api {
   // Posts without a district are matched by distance instead.
   const reach = ({ place, within, category, skip, take }: Pick<ItemQuery, 'place' | 'within' | 'category'> & Part) => ({
     skip, take,
-    my_lat: place.lat, my_lng: place.lng, radius_km: typeof within === 'number' ? within : 25, cat: category,
-    in_district: typeof within === 'number' ? null : place.district ?? null, in_tehsil: within === 'tehsil' ? place.tehsil ?? null : null,
+    my_lat: place.lat, my_lng: place.lng, radius_km: typeof within === 'number' ? within : within === 'everywhere' ? 20_000 : 25, cat: category,
+    in_district: typeof within === 'number' || within === 'everywhere' ? null : place.district ?? null, in_tehsil: within === 'tehsil' ? place.tehsil ?? null : null,
   });
   const photoUrls = (paths: string[]) => paths.map((p) => db.storage.from('photos').getPublicUrl(p).data.publicUrl);
   const toAsk = (r: Row): Ask => ({ id: r.id, userId: r.user_id, userName: r.profiles?.name ?? '', note: r.note, status: r.status });

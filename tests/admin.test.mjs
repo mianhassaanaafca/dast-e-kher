@@ -104,3 +104,21 @@ test('the helpers behind the rules are not part of the public API and cannot be 
   assert.deepEqual(unsafe, []);
   await assert.rejects(as(null, 'select private.hidden_people()'), /permission denied/);
 });
+
+test('everywhere lists posts of the whole world, and nearby still only near ones', async () => {
+  const spots = [['Sialkot', 32.49, 74.53], ['Dubai', 25.2, 55.27], ['Auckland', -36.85, 174.76], ['Honolulu', 21.31, -157.86], ['Madrid', 40.42, -3.7]];
+  for (const [name, lat, lng] of spots) {
+    await db.query("insert into public.needs (user_id, title, category, area, lat, lng) values ($1, $2, 'other', $3, $4, $5)", [amna, 'World ' + name, name, lat, lng]);
+    await db.query("insert into public.items (owner, title, category, condition, photos, area, lat, lng) values ($1, $2, 'other', 'good', $3, $4, $5, $6)", [amna, 'World ' + name, [amna + '/a.jpg'], name, lat, lng]);
+  }
+  for (const [name, lat, lng] of spots) for (const list of ['items', 'needs']) {
+    const titles = async (km, extra = '') => (await as(owner, `select title from public.nearby_${list}($1, $2, $3${extra})`, [lat, lng, km])).map((r) => r.title).filter((t) => t.startsWith('World ')).sort();
+    assert.deepEqual(await titles(20000), spots.map((s) => 'World ' + s[0]).sort(), name); // from any place on earth
+    assert.deepEqual(await titles(25), ['World ' + name]);
+    assert.deepEqual(await titles(20000, ", cat => 'books'"), []);
+  }
+  const near = await as(owner, 'select title from public.nearby_items(25.2, 55.27, 20000, by_distance => true)');
+  assert.equal(near.map((r) => r.title).filter((t) => t.startsWith('World '))[0], 'World Dubai');
+  await db.query("update public.items set status = 'hidden' where title = 'World Madrid'");
+  assert.ok(!(await as(owner, 'select title from public.nearby_items(25.2, 55.27, 20000)')).some((r) => r.title === 'World Madrid'));
+});

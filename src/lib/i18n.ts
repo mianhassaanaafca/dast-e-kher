@@ -2,8 +2,8 @@ const en = {
   appName: 'Dast-e-kher', projectOf: 'Dast-e-kher is a project of Orjonom Group.',
   tagline: 'Give what you don’t use to someone nearby who needs it.',
   home: 'Home', needs: 'Needs', give: 'Give', chats: 'Chats', account: 'Account',
-  search: 'Search free items', everything: 'All', newest: 'Newest', nearest: 'Nearest', within: 'Within {n} km',
-  aboutKm: 'About {n} km away', noItems: 'Nothing here yet', noItemsHint: 'Try a wider distance, or be the first to give something.',
+  search: 'Search free items', everything: 'All', newest: 'Newest', nearest: 'Nearest', within: 'Within {n} km', everywhere: 'Everywhere', seeEverywhere: 'See posts from everywhere',
+  aboutKm: 'About {n} km away', noItems: 'Nothing here yet', noItemsHint: 'Look everywhere, or be the first to give something.',
   demoBanner: 'Sample data. Nothing you do here is saved.',
   back: 'Back', cancel: 'Cancel', save: 'Save', retry: 'Try again', remove: 'Delete', close: 'Close',
 
@@ -31,7 +31,7 @@ const en = {
   area: 'Pickup area', areaHint: 'Add your neighbourhood if you like. For example: Model Town, Daska', areaPrivate: 'Only the area and a rough distance are shown. In Pakistan, also the tehsil and district.', post: 'Post item', posted: 'Your item is posted.',
   needPhoto: 'Add at least one photo.', needTitle: 'Write a title of at least 3 letters.', needCategory: 'Choose a category.', needArea: 'Write your area.', needNote: 'Write a short note first.',
 
-  needsTitle: 'Needed nearby', needsHint: 'People posted what they need. If you have one of these, start a chat with them.', askNeed: 'Post what you need', needTitleLabel: 'What do you need?', postNeed: 'Post request', needPosted: 'Your request is posted.',
+  needsTitle: 'What people need', needsHint: 'People posted what they need. If you have one of these, start a chat with them.', askNeed: 'Post what you need', needTitleLabel: 'What do you need?', postNeed: 'Post request', needPosted: 'Your request is posted.',
   offer: 'I have this, start a chat', noNeeds: 'No requests nearby', deleteNeedSure: 'Delete this request?',
 
   noChats: 'No chats yet', noChatsHint: 'A chat opens when a giver wants to talk to you, or when you offer something someone needs.', writeMessage: 'Write a message', send: 'Send', newChat: 'Say salam and ask anything you want to know.', you: 'You',
@@ -91,7 +91,7 @@ const en = {
   suspended: 'Your account is suspended', suspendedHint: 'Several people reported it. We are reviewing the reports. If you think this is a mistake, write to us.',
   e_camera: 'Allow the camera in Settings to take a photo.', e_rate: 'Too many tries. Wait a minute and try again.',
   e_too_many_today: 'You have done this many times today. Try again tomorrow.', e_timeout: 'This is taking too long. Check your internet and try again.',
-  loading: 'Loading', crashed: 'Something went wrong on this screen.', noNeedsHint: 'Nobody nearby has asked for anything yet. If you need something, post it here.', seeItems: 'See free items',
+  loading: 'Loading', crashed: 'Something went wrong on this screen.', noNeedsHint: 'Nobody here has asked for anything yet. If you need something, post it here.', seeItems: 'See free items',
   searchWorld: 'Search the whole world', noTown: 'No town with that name. Try another spelling, or choose on the map.', pakistanList: 'In Pakistan? Choose from the list', pinHere: 'Use the place under the pin', zoomCloser: 'Zoom in until you see your town', e_place_search: 'The place search did not answer. Try again, or choose on the map.',
   allPosts: 'All posts', masterAccount: 'You can delete any post', searchPosts: 'Search by title, area or name', noPosts: 'No posts found', postRemoved: 'The post is deleted.', reportsN: 'Reports: {n}', hiddenTag: 'Hidden', needTag: 'Need', byName: 'Posted by {n}',
   sending: 'Sending…', notSent: 'Not sent. Tap to try again.',
@@ -104,8 +104,8 @@ const ur: Record<Key, string> = {
   appName: 'دستِ خیر', projectOf: 'دستِ خیر، Orjonom Group کا ایک منصوبہ ہے۔',
   tagline: 'جو چیز آپ کے کام کی نہیں، وہ قریب کے کسی ضرورت مند کو دیں۔',
   home: 'ہوم', needs: 'ضروریات', give: 'دیں', chats: 'چیٹ', account: 'اکاؤنٹ',
-  search: 'مفت چیزیں تلاش کریں', everything: 'سب', newest: 'نئی', nearest: 'قریب ترین', within: '{n} کلومیٹر تک',
-  aboutKm: 'تقریباً {n} کلومیٹر دور', noItems: 'ابھی یہاں کچھ نہیں', noItemsHint: 'فاصلہ بڑھائیں، یا سب سے پہلے آپ کچھ دیں۔',
+  search: 'مفت چیزیں تلاش کریں', everything: 'سب', newest: 'نئی', nearest: 'قریب ترین', within: '{n} کلومیٹر تک', everywhere: 'ہر جگہ', seeEverywhere: 'ہر جگہ کی پوسٹس دیکھیں',
+  aboutKm: 'تقریباً {n} کلومیٹر دور', noItems: 'ابھی یہاں کچھ نہیں', noItemsHint: 'ہر جگہ دیکھیں، یا سب سے پہلے آپ کچھ دیں۔',
   demoBanner: 'یہ نمونے کا ڈیٹا ہے۔ یہاں کچھ محفوظ نہیں ہوتا۔',
   back: 'واپس', cancel: 'منسوخ', save: 'محفوظ کریں', retry: 'دوبارہ کوشش کریں', remove: 'حذف کریں', close: 'بند کریں',
 
@@ -133,7 +133,7 @@ const ur: Record<Key, string> = {
   area: 'لینے کا علاقہ', areaHint: 'چاہیں تو محلہ بھی لکھیں۔ مثلاً: ماڈل ٹاؤن، ڈسکہ', areaPrivate: 'صرف علاقہ اور اندازاً فاصلہ دکھایا جاتا ہے۔ پاکستان میں تحصیل اور ضلع بھی۔', post: 'پوسٹ کریں', posted: 'آپ کی چیز پوسٹ ہو گئی۔',
   needPhoto: 'کم از کم ایک تصویر لگائیں۔', needTitle: 'کم از کم 3 حروف کا عنوان لکھیں۔', needCategory: 'قسم چنیں۔', needArea: 'اپنا علاقہ لکھیں۔', needNote: 'پہلے مختصر نوٹ لکھیں۔',
 
-  needsTitle: 'قریب میں ضرورت ہے', needsHint: 'لوگوں نے لکھا ہے کہ انہیں کیا چاہیے۔ آپ کے پاس ہو تو ان سے چیٹ کریں۔', askNeed: 'اپنی ضرورت لکھیں', needTitleLabel: 'آپ کو کیا چاہیے؟', postNeed: 'درخواست پوسٹ کریں', needPosted: 'آپ کی درخواست پوسٹ ہو گئی۔',
+  needsTitle: 'لوگوں کی ضرورتیں', needsHint: 'لوگوں نے لکھا ہے کہ انہیں کیا چاہیے۔ آپ کے پاس ہو تو ان سے چیٹ کریں۔', askNeed: 'اپنی ضرورت لکھیں', needTitleLabel: 'آپ کو کیا چاہیے؟', postNeed: 'درخواست پوسٹ کریں', needPosted: 'آپ کی درخواست پوسٹ ہو گئی۔',
   offer: 'میرے پاس ہے، چیٹ کریں', noNeeds: 'قریب میں کوئی درخواست نہیں', deleteNeedSure: 'یہ درخواست حذف کریں؟',
 
   noChats: 'ابھی کوئی چیٹ نہیں', noChatsHint: 'چیٹ تب کھلتی ہے جب دینے والا آپ سے بات کرنا چاہے، یا آپ کسی کی ضرورت پوری کرنے کی پیشکش کریں۔', writeMessage: 'پیغام لکھیں', send: 'بھیجیں', newChat: 'سلام کریں اور جو پوچھنا ہو پوچھیں۔', you: 'آپ',
@@ -193,7 +193,7 @@ const ur: Record<Key, string> = {
   suspended: 'آپ کا اکاؤنٹ معطل ہے', suspendedHint: 'کئی لوگوں نے اس کی شکایت کی ہے۔ ہم شکایات کا جائزہ لے رہے ہیں۔ اگر یہ غلطی ہے تو ہمیں لکھیں۔',
   e_camera: 'تصویر لینے کے لیے سیٹنگز میں کیمرے کی اجازت دیں۔', e_rate: 'بہت زیادہ کوششیں۔ ایک منٹ بعد دوبارہ کریں۔',
   e_too_many_today: 'آج آپ یہ بہت بار کر چکے ہیں۔ کل دوبارہ کوشش کریں۔', e_timeout: 'اس میں بہت دیر لگ رہی ہے۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
-  loading: 'لوڈ ہو رہا ہے', crashed: 'اس صفحے پر کچھ غلط ہو گیا۔', noNeedsHint: 'قریب میں ابھی کسی نے کچھ نہیں مانگا۔ آپ کو کچھ چاہیے تو یہاں پوسٹ کریں۔', seeItems: 'مفت چیزیں دیکھیں',
+  loading: 'لوڈ ہو رہا ہے', crashed: 'اس صفحے پر کچھ غلط ہو گیا۔', noNeedsHint: 'یہاں ابھی کسی نے کچھ نہیں مانگا۔ آپ کو کچھ چاہیے تو یہاں پوسٹ کریں۔', seeItems: 'مفت چیزیں دیکھیں',
   searchWorld: 'پوری دنیا میں تلاش کریں', noTown: 'اس نام کا کوئی شہر نہیں ملا۔ ہجے بدل کر دیکھیں، یا نقشے پر چنیں۔', pakistanList: 'پاکستان میں ہیں؟ فہرست سے چنیں', pinHere: 'پن کے نیچے والی جگہ چنیں', zoomCloser: 'نقشہ قریب کریں تاکہ آپ کا شہر نظر آئے', e_place_search: 'جگہ کی تلاش نے جواب نہیں دیا۔ دوبارہ کوشش کریں، یا نقشے پر چنیں۔',
   allPosts: 'تمام پوسٹس', masterAccount: 'آپ کوئی بھی پوسٹ حذف کر سکتے ہیں', searchPosts: 'عنوان، علاقے یا نام سے تلاش کریں', noPosts: 'کوئی پوسٹ نہیں ملی', postRemoved: 'پوسٹ حذف ہو گئی۔', reportsN: 'شکایات: {n}', hiddenTag: 'چھپی ہوئی', needTag: 'ضرورت', byName: 'پوسٹ کرنے والے: {n}',
   sending: 'بھیجا جا رہا ہے…', notSent: 'نہیں بھیجا گیا۔ دوبارہ بھیجنے کے لیے دبائیں۔',

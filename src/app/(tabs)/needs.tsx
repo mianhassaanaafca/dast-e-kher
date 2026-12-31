@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { FlatList, View } from 'react-native';
-import { Filters, PlaceBar, useFilters, useWhere } from '../../components/nearby';
+import { Filters, PlaceBar, SeeEverywhere, useFilters, useWhere } from '../../components/nearby';
 import { DeleteButton, useDeletePost } from '../../components/delete-post';
 import { ReportButton } from '../../components/report-button';
 import { Skeleton } from '../../components/skeleton';
@@ -43,7 +43,7 @@ export default function Needs() {
         onEndReachedThreshold={0.8}
         ListFooterComponent={failed ? undefined : <MoreRows adding={adding} stuck={stuck} more={more} />}
         ListEmptyComponent={failed ? <Loading failed retry={reload} /> : !rows ? <Skeleton kind="rows" />
-          : <Empty icon="hand-left-outline" title={t('noNeeds')} hint={t('noNeedsHint')} action={<Button label={t('askNeed')} onPress={ask} />} />}
+          : <Empty icon="hand-left-outline" title={t('noNeeds')} hint={t('noNeedsHint')} action={<View style={{ gap: 12 }}><SeeEverywhere filters={filters} /><Button label={t('askNeed')} onPress={ask} /></View>} />}
         renderItem={({ item: n }) => (
           <View style={{ padding: 16, gap: 8, borderTopWidth: 1, borderTopColor: C.line }}>
             <View style={styles.row}>
