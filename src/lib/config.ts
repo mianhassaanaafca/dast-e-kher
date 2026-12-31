@@ -1,6 +1,10 @@
 import { Platform } from 'react-native';
 import { desktop } from './desktop';
 
+/** How many posts, and how many messages, to load at a time. 24 fills whole rows of 2, 3 or 4. */
+export const PAGE = 24;
+export const MESSAGES = 50;
+
 export const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL || 'support@example.com';
 
 /** Which sign-in buttons to show, e.g. "google,email". Leave out any you have not set up. */

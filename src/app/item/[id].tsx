@@ -5,6 +5,7 @@ import { Avatar, Button, C, Empty, Field, Loading, Notice, Photo, Screen, T, Tag
 import { DeleteButton, useCancelAsk, useDeletePost } from '../../components/delete-post';
 import { whereLine } from '../../components/place';
 import { ReportButton } from '../../components/report-button';
+import { Skeleton } from '../../components/skeleton';
 import { Steps } from '../../components/steps';
 import { confirm, useApp, useLoad } from '../../lib/app';
 import type { Ask, Item } from '../../lib/types';
@@ -25,14 +26,14 @@ export default function ItemScreen() {
       asks: mine ? await api.asksFor(id) : [],
       chatId: myAsk ? (await api.chats()).find((c) => c.itemId === id)?.id : undefined,
     };
-  }, [id, me?.id]);
+  }, [id, me?.id], `item ${id}`);
 
   const deletePost = useDeletePost();
   const remove = async () => {
     if (await deletePost('item', id)) router.replace('/account');
   };
 
-  if (!data) return <Screen title=""><Loading failed={failed} retry={reload} /></Screen>;
+  if (!data) return <Screen title="">{failed ? <Loading failed retry={reload} /> : <Skeleton kind="post" />}</Screen>;
   const { item, mine, asks, myAsk, chatId } = data;
   if (!item) return <Screen title=""><Empty icon="gift-outline" title={t('gone')} /></Screen>;
 

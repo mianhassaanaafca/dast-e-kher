@@ -13,22 +13,26 @@ export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(
 
 const KEPT_MS = 7 * 24 * 3600_000; // the server deletes chat files after this
 
-export function Bubble({ message: m, mine }: { message: Message; mine: boolean }) {
+export function Bubble({ message: m, mine, onRetry }: { message: Message; mine: boolean; onRetry(m: Message): void }) {
   const { t } = useApp();
   const [now] = useState(() => Date.now());
   const text = mine ? C.white : C.ink;
   const gone = !!m.file && now - Date.parse(m.createdAt) > KEPT_MS;
   const picture = !gone && (m.kind === 'photo' || m.kind === 'video');
   return (
-    <View style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', gap: 4, backgroundColor: mine ? C.primary : C.line, borderRadius: 14, paddingHorizontal: picture ? 6 : 14, paddingVertical: picture ? 6 : 9 }}>
+    <Pressable
+      role={m.state === 'failed' ? 'button' : undefined}
+      disabled={m.state !== 'failed'}
+      onPress={() => onRetry(m)}
+      style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '80%', gap: 4, backgroundColor: mine ? C.primary : C.line, borderRadius: 14, paddingHorizontal: picture ? 6 : 14, paddingVertical: picture ? 6 : 9, opacity: m.state === 'sending' ? 0.7 : 1 }}>
       {m.kind === 'text' ? <T color={text}>{m.body}</T>
         : gone ? <T color={text} style={{ fontStyle: 'italic' }}>{`${t(m.kind as 'photo' | 'video' | 'voice')}: ${t('fileGone')}`}</T>
         : m.kind === 'photo' ? <PhotoPart file={m.file!} />
         : m.kind === 'video' ? <VideoPart file={m.file!} />
         : m.kind === 'voice' ? <VoicePart file={m.file!} seconds={m.seconds ?? 0} color={text} />
         : <LocationPart lat={m.lat!} lng={m.lng!} color={text} />}
-      <T size="small" color={mine ? '#F6D5E1' : C.muted}>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</T>
-    </View>
+      <T size="small" color={mine ? '#F6D5E1' : C.muted}>{m.state ? t(m.state === 'failed' ? 'notSent' : 'sending') : new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</T>
+    </Pressable>
   );
 }
 

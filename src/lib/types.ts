@@ -66,6 +66,7 @@ export type Message = {
   file: string | null; // photo, video, voice: pass to fileUrl()
   seconds: number | null; // voice
   lat: number | null; lng: number | null; // location
+  state?: 'sending' | 'failed'; // only on this device, until the server has it
 };
 /** A file on this device, ready to send. */
 export type ChatFile = { kind: 'photo' | 'video' | 'voice'; uri: string; type: string; seconds?: number };
@@ -73,8 +74,11 @@ export type ChatFile = { kind: 'photo' | 'video' | 'voice'; uri: string; type: s
 /** A distance in km, or everything in the person's own tehsil or district. */
 export type Within = number | 'tehsil' | 'district';
 export type ItemQuery = { place: Place; within: Within; category: Category | null; q: string; byDistance: boolean };
-export type NewItem = Pick<Item, 'title' | 'description' | 'category' | 'condition' | 'audience'> & { photoUris: string[]; place: Place };
-export type NewNeed = Pick<Need, 'title' | 'description' | 'category'> & { place: Place };
+/** Which part of a long list: how many to leave out, and how many to get. */
+export type Part = { skip: number; take: number };
+/** `id` is chosen by the app, so that trying again after a lost answer does not post twice. */
+export type NewItem = Pick<Item, 'id' | 'title' | 'description' | 'category' | 'condition' | 'audience'> & { photoUris: string[]; place: Place };
+export type NewNeed = Pick<Need, 'id' | 'title' | 'description' | 'category'> & { place: Place };
 export type ReportKind = 'item' | 'need' | 'user';
 
 export interface Api {
@@ -95,7 +99,7 @@ export interface Api {
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
 
-  items(query: ItemQuery): Promise<NearbyItem[]>;
+  items(query: ItemQuery & Part): Promise<NearbyItem[]>;
   item(id: string): Promise<Item | null>;
   addItem(input: NewItem): Promise<string>;
   deleteItem(id: string): Promise<void>;
@@ -118,15 +122,17 @@ export interface Api {
   /** Given to someone outside the app: closes the post without choosing anyone. */
   closeItem(itemId: string): Promise<void>;
 
-  needs(query: Pick<ItemQuery, 'place' | 'within' | 'category'>): Promise<Need[]>;
+  needs(query: Pick<ItemQuery, 'place' | 'within' | 'category'> & Part): Promise<Need[]>;
   addNeed(input: NewNeed): Promise<void>;
   deleteNeed(id: string): Promise<void>;
   myNeeds(): Promise<MyNeed[]>;
   offer(needId: string): Promise<string>;
 
   chats(): Promise<Chat[]>;
-  messages(chatId: string): Promise<Message[]>;
-  send(chatId: string, body: string): Promise<Message>;
+  /** The newest messages, or the ones just before a time. */
+  messages(chatId: string, before?: string): Promise<Message[]>;
+  /** Sending again with the same id never makes a second message. */
+  send(chatId: string, body: string, id: string): Promise<Message>;
   sendFile(chatId: string, file: ChatFile): Promise<Message>;
   sendLocation(chatId: string, at: { lat: number; lng: number }): Promise<Message>;
   /** A private address for a chat file that works for about an hour. */

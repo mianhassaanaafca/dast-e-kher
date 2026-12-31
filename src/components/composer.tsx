@@ -15,7 +15,7 @@ const SOUND = { ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, bitRate: 
 const SOUND_TYPE = Platform.OS === 'web' ? WEB_SOUND.split(';')[0] : 'audio/mp4';
 
 /** The bottom of a chat: write, record a voice message, or add a photo, video or location. */
-export function Composer({ chatId, otherName, onSent }: { chatId: string; otherName: string; onSent(m: Message): void }) {
+export function Composer({ chatId, otherName, onText, onSent }: { chatId: string; otherName: string; onText(body: string): Promise<boolean>; onSent(m: Message): void }) {
   const { api, t, rtl, attempt } = useApp();
   const [text, setText] = useState('');
   const [adding, setAdding] = useState(false);
@@ -29,7 +29,7 @@ export function Composer({ chatId, otherName, onSent }: { chatId: string; otherN
     const body = text.trim();
     if (!body) return;
     setText('');
-    if (!(await attempt(async () => onSent(await api.send(chatId, body))))) setText(body); // keep what they wrote
+    if (!(await onText(body))) setText((now) => now || body); // refused: give back what they wrote
   };
   const share = async (work: () => Promise<Message | null>) => {
     const done = await attempt(async () => {

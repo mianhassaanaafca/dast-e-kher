@@ -206,6 +206,14 @@ export function Loading({ failed, retry }: { failed?: boolean; retry(): unknown 
   return <ActivityIndicator color={C.primary} style={{ margin: 48 }} />;
 }
 
+/** The bottom of a list that loads in pages. */
+export function MoreRows({ adding, stuck, more }: { adding?: boolean; stuck?: boolean; more(): unknown }) {
+  const { t } = useApp();
+  if (adding) return <ActivityIndicator color={C.primary} accessibilityLabel={t('loading')} style={{ margin: 16 }} />;
+  if (stuck) return <Button kind="outline" label={t('retry')} onPress={more} style={{ alignSelf: 'center', margin: 16 }} />;
+  return null;
+}
+
 /** A pushed screen: title bar with a back button, and a centred column that stays readable on desktop. */
 export function Screen({ title, right, children, footer, scroll = true, back = true }: { title: string; right?: ReactNode; children: ReactNode; footer?: ReactNode; scroll?: boolean; back?: boolean }) {
   const { t, rtl } = useApp();

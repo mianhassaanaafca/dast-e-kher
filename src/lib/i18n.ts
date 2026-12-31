@@ -1,5 +1,5 @@
 const en = {
-  appName: 'Dast-e-kher',
+  appName: 'Dast-e-kher', projectOf: 'Dast-e-kher is a project of Orjonom Group.',
   tagline: 'Give what you don’t use to someone nearby who needs it.',
   home: 'Home', needs: 'Needs', give: 'Give', chats: 'Chats', account: 'Account',
   search: 'Search free items', everything: 'All', newest: 'Newest', nearest: 'Nearest', within: 'Within {n} km',
@@ -90,13 +90,16 @@ const en = {
   inDistrict: '{n} district', inTehsil: '{n} tehsil', checkTehsil: 'If the tehsil is wrong, change it below.', needSomething: 'Need something? Post it here',
   suspended: 'Your account is suspended', suspendedHint: 'Several people reported it. We are reviewing the reports. If you think this is a mistake, write to us.',
   e_camera: 'Allow the camera in Settings to take a photo.', e_rate: 'Too many tries. Wait a minute and try again.',
+  e_too_many_today: 'You have done this many times today. Try again tomorrow.', e_timeout: 'This is taking too long. Check your internet and try again.',
+  loading: 'Loading', crashed: 'Something went wrong on this screen.', noNeedsHint: 'Nobody nearby has asked for anything yet. If you need something, post it here.', seeItems: 'See free items',
+  sending: 'Sending…', notSent: 'Not sent. Tap to try again.',
 };
 
 export type Key = keyof typeof en;
 export type Lang = 'en' | 'ur';
 
 const ur: Record<Key, string> = {
-  appName: 'دستِ خیر',
+  appName: 'دستِ خیر', projectOf: 'دستِ خیر، Orjonom Group کا ایک منصوبہ ہے۔',
   tagline: 'جو چیز آپ کے کام کی نہیں، وہ قریب کے کسی ضرورت مند کو دیں۔',
   home: 'ہوم', needs: 'ضروریات', give: 'دیں', chats: 'چیٹ', account: 'اکاؤنٹ',
   search: 'مفت چیزیں تلاش کریں', everything: 'سب', newest: 'نئی', nearest: 'قریب ترین', within: '{n} کلومیٹر تک',
@@ -187,6 +190,9 @@ const ur: Record<Key, string> = {
   inDistrict: 'ضلع {n}', inTehsil: 'تحصیل {n}', checkTehsil: 'اگر تحصیل غلط ہو تو نیچے سے بدل لیں۔', needSomething: 'کچھ چاہیے؟ یہاں پوسٹ کریں',
   suspended: 'آپ کا اکاؤنٹ معطل ہے', suspendedHint: 'کئی لوگوں نے اس کی شکایت کی ہے۔ ہم شکایات کا جائزہ لے رہے ہیں۔ اگر یہ غلطی ہے تو ہمیں لکھیں۔',
   e_camera: 'تصویر لینے کے لیے سیٹنگز میں کیمرے کی اجازت دیں۔', e_rate: 'بہت زیادہ کوششیں۔ ایک منٹ بعد دوبارہ کریں۔',
+  e_too_many_today: 'آج آپ یہ بہت بار کر چکے ہیں۔ کل دوبارہ کوشش کریں۔', e_timeout: 'اس میں بہت دیر لگ رہی ہے۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔',
+  loading: 'لوڈ ہو رہا ہے', crashed: 'اس صفحے پر کچھ غلط ہو گیا۔', noNeedsHint: 'قریب میں ابھی کسی نے کچھ نہیں مانگا۔ آپ کو کچھ چاہیے تو یہاں پوسٹ کریں۔', seeItems: 'مفت چیزیں دیکھیں',
+  sending: 'بھیجا جا رہا ہے…', notSent: 'نہیں بھیجا گیا۔ دوبارہ بھیجنے کے لیے دبائیں۔',
 };
 
 export function translate(lang: Lang, key: Key, vars: Record<string, string | number> = {}): string {
@@ -196,8 +202,9 @@ export function translate(lang: Lang, key: Key, vars: Record<string, string | nu
 /** The message to show for an error thrown by the Api. */
 export function errorKey(error: unknown): Key {
   const text = error instanceof Error ? error.message : String(error);
-  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'not_available', 'not_allowed', 'location_denied', 'location_off', 'location_far', 'location', 'camera', 'microphone', 'position', 'too_big', 'file_type', 'under_18'] as const;
+  const known = ['bad_code', 'bad_password', 'banned_words', 'contact_details', 'too_many_posts', 'too_many_today', 'not_available', 'not_allowed', 'location_denied', 'location_off', 'location_far', 'location', 'camera', 'microphone', 'position', 'too_big', 'file_type', 'under_18'] as const;
   const match = known.find((k) => text === k || (k.includes('_') && text.includes(k)));
   if (match) return `e_${match}`;
+  if (/timeout/i.test(text)) return 'e_timeout';
   return /rate limit|too_many|security purposes/i.test(text) ? 'e_rate' : 'e_generic';
 }

@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -12,6 +13,7 @@ const MAX_PHOTOS = 4;
 
 export default function Give() {
   const { api, t, place, attempt, notify } = useApp();
+  const [id] = useState(randomUUID); // the same for every try, so a post is never made twice
   const [photos, setPhotos] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -37,7 +39,7 @@ export default function Give() {
     if (!category) return notify(t('needCategory'));
     if (area.trim().length < 2 || !place) return notify(t('needArea'));
     await attempt(async () => {
-      const id = await api.addItem({ title: title.trim(), description: description.trim(), category, condition, audience, photoUris: photos, place: { ...place, area: area.trim() } });
+      await api.addItem({ id, title: title.trim(), description: description.trim(), category, condition, audience, photoUris: photos, place: { ...place, area: area.trim() } });
       notify(t('posted'));
       router.replace(`/item/${id}`);
     });

@@ -9,7 +9,10 @@ if (!site.startsWith('https://')) throw new Error('Set EXPO_PUBLIC_SITE_URL in .
 
 // RELEASE=1 makes app.config.ts refuse to publish sample data.
 execSync('npx expo export --platform web --output-dir dist', { stdio: 'inherit', env: { ...process.env, RELEASE: '1' } });
-writeFileSync('dist/index.html', readFileSync('dist/index.html', 'utf8').replaceAll('%SITE_URL%', site));
+const database = new URL(process.env.EXPO_PUBLIC_SUPABASE_URL).origin;
+for (const file of ['dist/index.html', 'dist/vercel.json']) {
+  writeFileSync(file, readFileSync(file, 'utf8').replaceAll('%SITE_URL%', site).replaceAll('%SUPABASE_URL%', database).replaceAll('%SUPABASE_LIVE%', database.replace('https:', 'wss:')));
+}
 
 // Web hosts skip any folder named node_modules, and Expo puts the icon fonts in one. Rename it.
 if (existsSync('dist/assets/node_modules')) {

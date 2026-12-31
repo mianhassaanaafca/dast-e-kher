@@ -2,10 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useFocusEffect } from 'expo-router';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Alert, Platform } from 'react-native';
+import { PAGE } from './config';
 import { createDemoApi } from './demoApi';
 import { errorKey, translate, type Key, type Lang } from './i18n';
 import { createSupabaseApi } from './supabaseApi';
-import type { Api, Me, Place } from './types';
+import type { Api, Me, Part, Place } from './types';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
@@ -46,7 +47,10 @@ export function AppProvider({ children, onReady }: { children: ReactNode; onRead
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => api.onAuth(setMe), []);
+  useEffect(() => api.onAuth((now) => {
+    if (!now) kept.clear(); // the next person on this device starts with nothing
+    setMe(now);
+  }), []);
   useEffect(() => {
     AsyncStorage.getItem('settings')
       .then((text) => setSaved({ lang: 'en', place: null, ...(text ? JSON.parse(text) : null) }))
@@ -97,16 +101,27 @@ export function AppProvider({ children, onReady }: { children: ReactNode; onRead
   return value && <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-/** Loads data whenever the screen comes into view or `deps` change. */
-export function useLoad<R>(load: () => Promise<R>, deps: unknown[]) {
-  const [state, setState] = useState<{ data?: R; failed?: boolean }>({});
+/** What was shown last, so that opening the same thing again is instant while the newest version loads. */
+const kept = new Map<string, unknown>();
+const KEPT = 40;
+function keep(name: string, data: unknown) {
+  kept.delete(name);
+  kept.set(name, data);
+  if (kept.size > KEPT) kept.delete(kept.keys().next().value!);
+}
+
+/** Loads data whenever the screen comes into view or `deps` change. With a `name`, shows the last known data first. */
+export function useLoad<R>(load: () => Promise<R>, deps: unknown[], name?: string) {
+  const [state, setState] = useState<{ data?: R; failed?: boolean }>(() => ({ data: name ? kept.get(name) as R | undefined : undefined }));
   const latest = useRef(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const reload = useCallback(async () => {
     const turn = ++latest.current;
     try {
       const data = await load();
-      if (turn === latest.current) setState({ data });
+      if (turn !== latest.current) return;
+      if (name) keep(name, data);
+      setState({ data });
     } catch (e) {
       if (__DEV__) console.warn(e);
       if (turn === latest.current) setState((s) => ({ ...s, failed: true }));
@@ -115,6 +130,57 @@ export function useLoad<R>(load: () => Promise<R>, deps: unknown[]) {
   useFocusEffect(useCallback(() => void reload(), [reload]));
   return { ...state, reload };
 }
+
+const MOST = 96; // the server gives at most 100 at once
+/** A long list, one page at a time: `more` adds the next page. Coming back to the screen refreshes everything that was shown. */
+export function usePages<R extends { id: string }>(load: (part: Part) => Promise<R[]>, deps: unknown[]) {
+  const [state, setState] = useState<{ rows?: R[]; failed?: boolean; end?: boolean; adding?: boolean; stuck?: boolean }>({});
+  const turn = useRef(0);
+  const got = useRef(0);
+  const adding = useRef(false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const get = useCallback(load, deps);
+  useEffect(() => {
+    got.current = 0; // another search starts at the top
+  }, [get]);
+
+  const reload = useCallback(async () => {
+    const mine = ++turn.current;
+    adding.current = false;
+    const want = Math.max(PAGE, Math.ceil(got.current / PAGE) * PAGE);
+    const parts = Array.from({ length: Math.ceil(want / MOST) }, (_, i) => ({ skip: i * MOST, take: Math.min(MOST, want - i * MOST) }));
+    try {
+      const found = (await Promise.all(parts.map(get))).flat();
+      if (mine !== turn.current) return;
+      got.current = found.length;
+      setState({ rows: once(found), end: found.length < want });
+    } catch (e) {
+      if (__DEV__) console.warn(e);
+      if (mine === turn.current) setState((s) => ({ ...s, failed: true, adding: false }));
+    }
+  }, [get]);
+  useFocusEffect(useCallback(() => void reload(), [reload]));
+
+  const more = async () => {
+    if (!state.rows || state.end || state.failed || adding.current) return;
+    const mine = turn.current;
+    adding.current = true;
+    setState((s) => ({ ...s, adding: true, stuck: false }));
+    try {
+      const found = await get({ skip: got.current, take: PAGE });
+      if (mine !== turn.current) return;
+      got.current += found.length;
+      setState((s) => ({ ...s, rows: once([...s.rows ?? [], ...found]), end: found.length < PAGE, adding: false }));
+    } catch (e) {
+      if (__DEV__) console.warn(e);
+      if (mine === turn.current) setState((s) => ({ ...s, adding: false, stuck: true }));
+    }
+    if (mine === turn.current) adding.current = false;
+  };
+  return { ...state, reload, more };
+}
+/** A new post moves the others down, so the next page can start with one that is already shown. */
+const once = <R extends { id: string }>(rows: R[]) => [...new Map(rows.map((r) => [r.id, r])).values()];
 
 export type Question = { message: string; yes: string; no: string; answer(yes: boolean): void };
 let show: ((question: Question) => void) | undefined;

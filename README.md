@@ -21,7 +21,7 @@ npm run typecheck
 
 ## 1. Backend (Supabase)
 
-1. Create a project at supabase.com. Open **SQL Editor**, and run each file in `supabase/migrations` once, in order.
+1. Create a project at supabase.com. Open **SQL Editor**, and run each file in `supabase/migrations` once, in order. Every night the database keeps a copy of its tables for 7 days, to undo mistakes; `0009` explains how to bring rows back. It is not a copy outside Supabase.
    Then deploy `supabase/functions/delete-old-chat-files` as an Edge Function with JWT checking off, and start its hourly timer (use your own project address):
    ```sql
    create extension if not exists pg_cron;
@@ -59,7 +59,7 @@ You send one link: `https://your-address/get`. It shows each person what to do o
 **Website** (free on Vercel, at https://dastekher.vercel.app). The first address, on Cloudflare's pages.dev, did not open for everyone in Pakistan.
 
 1. Put the address in `EXPO_PUBLIC_SITE_URL` and run `npm run web:build`. It makes `dist` and stops if `.env` is not filled in.
-2. Deploy the `dist` folder to the Vercel project **dastekher**. `public/vercel.json` makes every address open the app.
+2. Deploy the `dist` folder to the Vercel project **dastekher**. `public/vercel.json` makes every address open the app. It also holds the security headers; `npm run web:build` fills in the Supabase address.
 3. After a change of address, add it to Supabase's Site URL and redirect addresses, and change `WEBSITE` in `.github/workflows/apps.yml`.
 
 You can connect your own domain later under **Settings → Domains**.

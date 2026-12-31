@@ -1,5 +1,6 @@
 // Sample data so the app can be tried before a backend exists. Nothing here is saved or sent.
 // app.config.ts refuses to make a store build that would use this.
+import { MESSAGES } from './config';
 import type { Api, Ask, Chat, Item, Me, Message, Need } from './types';
 
 const ago = (hours: number) => new Date(Date.now() - hours * 3600_000).toISOString();
@@ -108,7 +109,7 @@ export function createDemoApi(): Api {
       setMe(null);
     },
 
-    async items({ within, category, q, byDistance }) {
+    async items({ within, category, q, byDistance, skip, take }) {
       await wait();
       const word = q.trim().toLowerCase();
       return items
@@ -116,6 +117,7 @@ export function createDemoApi(): Api {
         .filter((i) => i.owner === ME || i.audience === 'both' || i.audience === me?.gender)
         .filter((i) => (!category || i.category === category) && `${i.title} ${i.description}`.toLowerCase().includes(word))
         .sort((a, b) => (byDistance ? a.km - b.km : 0) || b.createdAt.localeCompare(a.createdAt))
+        .slice(skip, skip + take)
         .map(({ km, ...i }) => ({ ...i, distanceKm: km }));
     },
     async item(id) {
@@ -123,9 +125,8 @@ export function createDemoApi(): Api {
       return found ? { ...found, ownerName: nameOf(found.owner) } : null;
     },
     async addItem({ photoUris, place, ...input }) {
-      const id = newId();
-      items.push({ ...input, id, owner: ME, ownerName: '', ownerSince: since, photos: photoUris, area: place.area, district: place.district ?? null, tehsil: place.tehsil ?? null, km: 0, status: 'available', closedAt: null, views: 0, createdAt: new Date().toISOString() });
-      return id;
+      items.push({ ...input, owner: ME, ownerName: '', ownerSince: since, photos: photoUris, area: place.area, district: place.district ?? null, tehsil: place.tehsil ?? null, km: 0, status: 'available', closedAt: null, views: 0, createdAt: new Date().toISOString() });
+      return input.id;
     },
     async deleteItem(id) {
       items = items.filter((i) => i.id !== id);
@@ -175,14 +176,15 @@ export function createDemoApi(): Api {
       asks.filter((a) => a.itemId === itemId).forEach((a) => (a.status = 'declined'));
     },
 
-    async needs({ within, category }) {
+    async needs({ within, category, skip, take }) {
       await wait();
       return needs
         .filter((n) => !blockedIds.has(n.userId) && (typeof within === 'string' || n.distanceKm <= within) && (!category || n.category === category))
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(skip, skip + take);
     },
     async addNeed({ place, ...input }) {
-      needs.push({ ...input, id: newId(), userId: ME, userName: nameOf(ME), area: place.area, district: place.district ?? null, tehsil: place.tehsil ?? null, distanceKm: 0, createdAt: new Date().toISOString() });
+      needs.push({ ...input, userId: ME, userName: nameOf(ME), area: place.area, district: place.district ?? null, tehsil: place.tehsil ?? null, distanceKm: 0, createdAt: new Date().toISOString() });
     },
     async deleteNeed(id) {
       needs = needs.filter((n) => n.id !== id);
@@ -204,11 +206,12 @@ export function createDemoApi(): Api {
         })
         .reverse();
     },
-    async messages(chatId) {
-      return messages.filter((m) => m.chatId === chatId);
+    async messages(chatId, before) {
+      return messages.filter((m) => m.chatId === chatId && (!before || m.createdAt < before)).slice(-MESSAGES);
     },
-    async send(chatId, body) {
-      const sent = push(chatId, ME, { body });
+    async send(chatId, body, id) {
+      await wait();
+      const sent = push(chatId, ME, { id, body });
       setTimeout(() => push(chatId, find(chats, chatId).otherId, { body: 'This is a sample reply. Shall we meet near the main market tomorrow?' }), 1200);
       return sent;
     },

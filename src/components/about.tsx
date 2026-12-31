@@ -9,6 +9,7 @@ export function About() {
     <View style={{ gap: 8 }}>
       <T size="title" bold heading color={C.primary}>{t('tagline')}</T>
       <T>{t('about')}</T>
+      <T size="small" color={C.muted}>{t('projectOf')}</T>
     </View>
   );
 }

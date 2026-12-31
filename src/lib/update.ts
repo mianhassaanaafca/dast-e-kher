@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import { DOWNLOADS } from './config';
 import { desktop } from './desktop';
+import { fetchInTime } from './timeout';
 import { isNewer } from './version';
 
 /** The build number, set when GitHub builds the apps. The website has none: it is always the newest version. */
@@ -28,7 +29,7 @@ export async function checkForUpdate(): Promise<boolean> {
   let text: string;
   if (desktop) text = await desktop.readVersion(url);
   else {
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetchInTime(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('network');
     text = await res.text();
   }

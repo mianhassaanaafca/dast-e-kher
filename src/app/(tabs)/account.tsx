@@ -76,7 +76,7 @@ export default function Account() {
                 {i.status === 'available' && i.asks > 0 && <Tag label={t('requests', { n: i.asks })} tone="ok" />}
               </Post>
             ))}
-            {data?.items.length === 0 && <T color={C.muted} style={{ padding: 16 }}>{t('nothingYet')}</T>}
+            {data?.items.length === 0 && <Nothing action={t('giveTitle')} to="/give" />}
           </Group>
           <Group title={t('myNeeds')}>
             {data?.needs.map((n) => (
@@ -84,7 +84,7 @@ export default function Account() {
                 <Tag label={t(n.category)} />
               </Post>
             ))}
-            {data?.needs.length === 0 && <T color={C.muted} style={{ padding: 16 }}>{t('nothingYet')}</T>}
+            {data?.needs.length === 0 && <Nothing action={t('askNeed')} to="/new-need" />}
           </Group>
           <Group title={t('myAsks')}>
             {data?.asks.map((a) => (
@@ -92,7 +92,7 @@ export default function Account() {
                 <Tag label={t(a.status)} tone={a.status === 'chosen' ? 'ok' : 'plain'} />
               </Post>
             ))}
-            {data?.asks.length === 0 && <T color={C.muted} style={{ padding: 16 }}>{t('nothingYet')}</T>}
+            {data?.asks.length === 0 && <Nothing action={t('seeItems')} to="/" />}
           </Group>
         </>
       )}
@@ -114,7 +114,18 @@ export default function Account() {
           <Button kind="danger" icon="trash-outline" label={t('deleteAccount')} onPress={remove} />
         </View>
       )}
+      <T size="small" color={C.muted} center style={{ paddingHorizontal: 16 }}>{t('projectOf')}</T>
     </ScrollView>
+  );
+}
+
+function Nothing({ action, to }: { action: string; to: Href }) {
+  const { t } = useApp();
+  return (
+    <View style={[styles.wrap, { padding: 16, alignItems: 'center', justifyContent: 'space-between' }]}>
+      <T color={C.muted}>{t('nothingYet')}</T>
+      <Button kind="quiet" label={action} onPress={() => router.navigate(to)} />
+    </View>
   );
 }
 

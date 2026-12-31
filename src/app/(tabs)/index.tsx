@@ -2,9 +2,10 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, TextInput, View, useWindowDimensions } from 'react-native';
 import { Filters, PlaceBar, useFilters, useWhere } from '../../components/nearby';
-import { Button, C, Chip, Empty, Icon, Loading, Photo, STATUS_TONE, T, Tag, styles } from '../../components/ui';
+import { Skeleton } from '../../components/skeleton';
+import { Button, C, Chip, Empty, Icon, Loading, MoreRows, Photo, STATUS_TONE, T, Tag, styles } from '../../components/ui';
 import { UpdateNotice } from '../../components/update';
-import { useApp, useLoad } from '../../lib/app';
+import { useApp, usePages } from '../../lib/app';
 
 export default function Home() {
   const { api, t, place, rtl, needAccount } = useApp();
@@ -22,8 +23,8 @@ export default function Home() {
 
   const where = useWhere();
   const { category, within } = filters;
-  const { data, failed, reload } = useLoad(
-    () => api.items({ place: place!, within, category, q, byDistance }),
+  const { rows, failed, reload, adding, stuck, more } = usePages(
+    (part) => api.items({ place: place!, within, category, q, byDistance, ...part }),
     [place, within, category, q, byDistance],
   );
   const give = () => needAccount() && router.push('/give');
@@ -33,7 +34,7 @@ export default function Home() {
       <PlaceBar right={<Button label={t('give')} icon="gift" onPress={give} style={{ minHeight: 44 }} />} />
       <FlatList
         key={columns}
-        data={failed ? [] : data}
+        data={failed ? [] : rows}
         numColumns={columns}
         keyExtractor={(i) => i.id}
         columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }}
@@ -61,8 +62,11 @@ export default function Home() {
             </Filters>
           </View>
         }
+        onEndReached={more}
+        onEndReachedThreshold={0.8}
+        ListFooterComponent={failed ? undefined : <MoreRows adding={adding} stuck={stuck} more={more} />}
         ListEmptyComponent={
-          failed || !data ? <Loading failed={failed} retry={reload} /> : (
+          failed ? <Loading failed retry={reload} /> : !rows ? <Skeleton kind="grid" columns={columns} /> : (
             <Empty icon="gift-outline" title={t('noItems')} hint={t('noItemsHint')} action={<Button label={t('giveTitle')} onPress={give} />} />
           )
         }

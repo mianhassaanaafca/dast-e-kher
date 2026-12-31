@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ConfirmBox } from '../components/confirm-box';
+import { AppCrash, ScreenCrash } from '../components/crash';
 import { C, T } from '../components/ui';
 import { AppProvider, canEnter, useApp } from '../lib/app';
 import { useUpdateChecks } from '../lib/update';
@@ -11,6 +12,10 @@ import { useUpdateChecks } from '../lib/update';
 SplashScreen.preventAutoHideAsync();
 const showApp = () => void SplashScreen.hideAsync();
 const MEMBERS_ONLY = ['(tabs)', 'location', 'item/[id]', 'chat/[id]', 'give', 'new-need', 'report', 'blocked', 'edit-name', 'edit-contact'];
+
+export { AppCrash as ErrorBoundary };
+/** One screen that fails does not take the rest down. */
+export const unstable_settings = { screenErrorBoundary: ScreenCrash };
 
 export default function RootLayout() {
   return (

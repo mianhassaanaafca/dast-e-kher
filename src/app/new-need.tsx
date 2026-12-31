@@ -1,3 +1,4 @@
+import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -8,6 +9,7 @@ import type { Category } from '../lib/types';
 
 export default function NewNeed() {
   const { api, t, place, attempt, notify } = useApp();
+  const [id] = useState(randomUUID); // the same for every try, so a request is never posted twice
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
@@ -19,7 +21,7 @@ export default function NewNeed() {
     if (!category) return notify(t('needCategory'));
     if (area.trim().length < 2 || !place) return notify(t('needArea'));
     await attempt(async () => {
-      await api.addNeed({ title: title.trim(), description: description.trim(), category, place: { ...place, area: area.trim() } });
+      await api.addNeed({ id, title: title.trim(), description: description.trim(), category, place: { ...place, area: area.trim() } });
       notify(t('needPosted'));
       router.replace('/needs');
     });

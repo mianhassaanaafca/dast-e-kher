@@ -4,13 +4,19 @@ import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
+import { MESSAGES } from './config';
 import { desktop } from './desktop';
 import { hideLocation } from './hide-location';
 import { CHAT_TYPES, MAX_FILE_BYTES } from './media';
-import type { Api, Ask, Category, Contact, ItemQuery, Me, Message, MyNeed } from './types';
+import { fetchInTime } from './timeout';
+import type { Api, Ask, Category, Contact, ItemQuery, Me, Message, MyNeed, Part } from './types';
 
 type Row = Record<string, any>;
-type Reply = PromiseLike<{ data: any; error: { message: string } | null }>;
+type Reply = PromiseLike<{ data: any; error: { message: string; code?: string } | null }>;
+
+const DUPLICATE = '23505'; // the database already has a row with this id
+const codeOf = (e: unknown) => (e as { code?: string } | null)?.code;
+const YEAR = '31536000'; // item photos never change, so phones and browsers keep them
 
 /** Google and Apple send people back to this address in the phone and desktop apps. */
 const APP_REDIRECT = 'dastekher://auth';
@@ -20,12 +26,13 @@ export function createSupabaseApi(url: string, key: string): Api {
   const db = createClient(url, key, {
     // On the web build AsyncStorage is backed by localStorage.
     auth: { storage: AsyncStorage, persistSession: true, autoRefreshToken: true, flowType: 'pkce', detectSessionInUrl: inBrowserTab },
+    global: { fetch: fetchInTime },
   });
   const listeners = new Set<(me: Me | null) => void>();
 
   async function run<T = any>(query: Reply): Promise<T> {
     const { data, error } = await query;
-    if (error) throw new Error(error.message);
+    if (error) throw Object.assign(new Error(error.message), { code: error.code });
     return data as T;
   }
   const rows = (query: Reply) => run<Row[]>(query);
@@ -48,8 +55,20 @@ export function createSupabaseApi(url: string, key: string): Api {
     listeners.forEach((cb) => cb(me));
   }
 
+  /** Saves a new row that carries its own id. If an earlier try already saved it, that is fine too. Resolves false then. */
+  async function saveOnce(query: Reply): Promise<boolean> {
+    try {
+      await run(query);
+      return true;
+    } catch (e) {
+      if (codeOf(e) === DUPLICATE) return false;
+      throw e;
+    }
+  }
+
   // Posts without a district are matched by distance instead.
-  const reach = ({ place, within, category }: Pick<ItemQuery, 'place' | 'within' | 'category'>) => ({
+  const reach = ({ place, within, category, skip, take }: Pick<ItemQuery, 'place' | 'within' | 'category'> & Part) => ({
+    skip, take,
     my_lat: place.lat, my_lng: place.lng, radius_km: typeof within === 'number' ? within : 25, cat: category,
     in_district: typeof within === 'number' ? null : place.district ?? null, in_tehsil: within === 'tehsil' ? place.tehsil ?? null : null,
   });
@@ -184,19 +203,26 @@ export function createSupabaseApi(url: string, key: string): Api {
       };
     },
     async addItem({ photoUris, place, ...item }) {
-      const id = await uid();
+      const me = await uid();
       const paths: string[] = [];
       try {
         for (const uri of photoUris) {
-          const path = `${id}/${Crypto.randomUUID()}.jpg`;
+          const path = `${me}/${Crypto.randomUUID()}.jpg`;
           const body = await (await fetch(uri)).arrayBuffer();
-          await run(db.storage.from('photos').upload(path, body, { contentType: 'image/jpeg' }));
+          await run(db.storage.from('photos').upload(path, body, { contentType: 'image/jpeg', cacheControl: YEAR }));
           paths.push(path);
         }
-        const r = await run<Row>(db.from('items').insert({ ...item, ...place, photos: paths }).select('id').single());
-        return r.id;
       } catch (e) {
         await removePhotos(paths).catch(() => {}); // the post failed, so do not leave its photos behind
+        throw e;
+      }
+      try {
+        const saved = await saveOnce(db.from('items').insert({ ...item, ...place, photos: paths }));
+        if (!saved) await removePhotos(paths).catch(() => {}); // an earlier try got through, with its own photos
+        return item.id;
+      } catch (e) {
+        // With a code, the database refused the post. Without one, the answer was lost and the post may be there, needing its photos.
+        if (codeOf(e)) await removePhotos(paths).catch(() => {});
         throw e;
       }
     },
@@ -216,7 +242,7 @@ export function createSupabaseApi(url: string, key: string): Api {
       return r && toAsk(r);
     },
     async ask(itemId, note) {
-      await run(db.from('requests').insert({ item_id: itemId, note }));
+      await saveOnce(db.from('requests').insert({ item_id: itemId, note })); // one request each for an item
     },
     cancelAsk: (askId) => run(db.rpc('cancel_request', { req: askId })),
     async asksFor(itemId) {
@@ -237,7 +263,7 @@ export function createSupabaseApi(url: string, key: string): Api {
       return found.map((r) => ({ id: r.id, userId: r.user_id, userName: r.user_name, title: r.title, description: r.description, category: r.category, area: r.area, district: r.district, tehsil: r.tehsil, createdAt: r.created_at, distanceKm: r.distance_km }));
     },
     async addNeed({ place, ...need }) {
-      await run(db.from('needs').insert({ ...need, ...place }));
+      await saveOnce(db.from('needs').insert({ ...need, ...place }));
     },
     async deleteNeed(id) {
       const deleted = await rows(db.from('needs').delete().eq('id', id).select('id'));
@@ -251,12 +277,15 @@ export function createSupabaseApi(url: string, key: string): Api {
     async chats() {
       return (await rows(db.rpc('my_chats'))).map((r) => ({ id: r.id, itemId: r.item_id, title: r.title, otherId: r.other, otherName: r.other_name, lastBody: r.last_body, lastKind: r.last_kind, lastAt: r.last_at, unread: r.unread }));
     },
-    async messages(chatId) {
-      const latest = await rows(db.from('messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: false }).limit(200));
+    async messages(chatId, before) {
+      let query = db.from('messages').select('*').eq('chat_id', chatId);
+      if (before) query = query.lt('created_at', before);
+      const latest = await rows(query.order('created_at', { ascending: false }).limit(MESSAGES));
       return latest.reverse().map(toMessage);
     },
-    async send(chatId, body) {
-      return toMessage(await run<Row>(db.from('messages').insert({ chat_id: chatId, body }).select().single()));
+    async send(chatId, body, id) {
+      await saveOnce(db.from('messages').insert({ id, chat_id: chatId, body }));
+      return toMessage(await run<Row>(db.from('messages').select('*').eq('id', id).single()));
     },
     async sendFile(chatId, { kind, uri, type, seconds }) {
       const ending = CHAT_TYPES[type];
@@ -269,7 +298,7 @@ export function createSupabaseApi(url: string, key: string): Api {
       try {
         return toMessage(await run<Row>(db.from('messages').insert({ chat_id: chatId, kind, file, seconds }).select().single()));
       } catch (e) {
-        await db.storage.from('chat').remove([file]).catch(() => {}); // the message failed, so do not leave its file behind
+        if (codeOf(e)) await db.storage.from('chat').remove([file]).catch(() => {}); // refused, so do not leave its file behind
         throw e;
       }
     },
@@ -295,7 +324,7 @@ export function createSupabaseApi(url: string, key: string): Api {
     report: (kind, id, reason) => run(db.rpc('report', { kind, target: id, why: reason })),
     async block(userId) {
       const { error } = await db.from('blocks').insert({ blocked: userId });
-      if (error && error.code !== '23505') throw new Error(error.message); // 23505: already blocked
+      if (error && error.code !== DUPLICATE) throw new Error(error.message);
     },
     async unblock(userId) {
       await run(db.from('blocks').delete().eq('blocked', userId));

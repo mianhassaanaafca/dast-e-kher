@@ -7,7 +7,7 @@ export function Legal({ title, sections }: { title: string; sections: [heading: 
   const { lang } = useApp();
   return (
     <Screen title={title}>
-      <T size="small" color={C.muted}>Dast-e-kher. Last updated 28 December 2026.{lang === 'ur' ? ' یہ صفحہ انگریزی میں ہے۔' : ''}</T>
+      <T size="small" color={C.muted}>Dast-e-kher is a project of Orjonom Group. Last updated 31 December 2026.{lang === 'ur' ? ' یہ صفحہ انگریزی میں ہے۔' : ''}</T>
       {sections.map(([heading, text]) => (
         <View key={heading} style={{ gap: 6 }}>
           <T size="lead" bold heading>{heading}</T>

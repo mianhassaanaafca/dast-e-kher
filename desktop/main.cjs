@@ -7,6 +7,11 @@ const { pathToFileURL } = require('node:url');
 const WEB = path.join(app.isPackaged ? process.resourcesPath : __dirname, 'web');
 const ORIGIN = 'app://dast-e-kher';
 const SCHEME = 'dastekher';
+const RULES = [
+  "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:", "worker-src 'self' blob:", "manifest-src 'self'",
+  "img-src 'self' data: blob: https://*.supabase.co https://tile.openstreetmap.org", "media-src 'self' blob: https://*.supabase.co",
+  "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
+].join('; ');
 let win = null;
 let finishSignIn = null;
 
@@ -30,7 +35,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 800, minWidth: 380, minHeight: 600, backgroundColor: '#FFFFFF', autoHideMenuBar: true,
     icon: path.join(__dirname, 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, devTools: !app.isPackaged },
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
     openOutside(url);
@@ -54,10 +59,12 @@ else {
   });
 
   app.whenReady().then(() => {
-    protocol.handle('app', (request) => {
+    protocol.handle('app', async (request) => {
       const wanted = path.normalize(path.join(WEB, decodeURIComponent(new URL(request.url).pathname)));
       const inside = wanted.startsWith(WEB + path.sep) && existsSync(wanted) && statSync(wanted).isFile();
-      return net.fetch(pathToFileURL(inside ? wanted : path.join(WEB, 'index.html')).toString());
+      const file = await net.fetch(pathToFileURL(inside ? wanted : path.join(WEB, 'index.html')).toString());
+      if (inside && !wanted.endsWith('.html')) return file;
+      return new Response(file.body, { status: file.status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': RULES, 'X-Content-Type-Options': 'nosniff' } });
     });
     // Our own screens may use the location, the microphone (voice messages, never the camera) and full-screen video.
     session.defaultSession.setPermissionRequestHandler(async (contents, permission, allow, details) => {
